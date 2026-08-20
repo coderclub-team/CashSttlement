@@ -275,6 +275,8 @@
   const current = params.get('c6') || '0';
   const status = (params.get('c7') || '').toLowerCase();
   const notes = params.get('c8') || '';
+  const creatorName = params.get('c11') || '';
+  const mobileNumber = params.get('c12') || '';
 
   document.getElementById('viewDate').textContent = dateTime;
 
@@ -353,6 +355,22 @@
       <div class="card-label"><span class="dot"></span>Notes</div>
       <div class="amount-field">
         <span class="val" style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;font-weight:500;">${notes}</span>
+      </div>
+    </div>` : ''}
+
+    ${creatorName ? `
+    <div class="card">
+      <div class="card-label"><span class="dot"></span>Created By</div>
+      <div class="amount-field">
+        <span class="val" style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;font-weight:500;">${creatorName}</span>
+      </div>
+    </div>` : ''}
+
+    ${mobileNumber ? `
+    <div class="card">
+      <div class="card-label"><span class="dot"></span>Mobile Number</div>
+      <div class="amount-field">
+        <span class="val" style="font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;font-weight:500;">${mobileNumber}</span>
       </div>
     </div>` : ''}
 

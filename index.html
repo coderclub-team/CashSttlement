@@ -484,6 +484,22 @@
     </div>
   </div>
 
+  <!-- Creator Name -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Creator Name <span style="color:var(--bad);font-size:10px;margin-left:4px;">*required</span></div>
+    <div class="amount-field">
+      <input type="text" id="creatorName" placeholder="Enter your name" aria-label="Creator name" required style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
+  <!-- Mobile Number -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Mobile Number</div>
+    <div class="amount-field">
+      <input type="tel" id="mobileNumber" placeholder="Enter mobile number" aria-label="Mobile number" style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
   <!-- Status -->
   <div class="status-card neutral" id="statusCard">
     <div class="status-glow"></div>
@@ -890,6 +906,8 @@
     const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
     const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
     const notes = $('notes').value.trim();
+    const creatorName = $('creatorName').value.trim();
+    const mobileNumber = $('mobileNumber').value.trim();
 
     let status;
     if(Math.abs(diff) < 0.005) status = 'Balanced';
@@ -912,13 +930,22 @@
       status,
       notes,
       denomDetails,
-      denomTotalValue().toFixed(2)
+      denomTotalValue().toFixed(2),
+      creatorName,
+      mobileNumber
     ];
   }
 
   async function saveToSheet(){
     if(!SHEETS_ENDPOINT){
       showToast('Configure SHEETS_ENDPOINT in script');
+      return;
+    }
+
+    const creatorName = $('creatorName').value.trim();
+    if(!creatorName){
+      showToast('Creator name is required');
+      $('creatorName').focus();
       return;
     }
 
@@ -936,6 +963,8 @@
         body: JSON.stringify({row: row})
       });
       showToast('Saved to Google Sheets');
+      $('creatorName').value = '';
+      $('mobileNumber').value = '';
     }catch(err){
       showToast('Save failed — check endpoint');
     }finally{

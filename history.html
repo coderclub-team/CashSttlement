@@ -116,8 +116,8 @@
     background:linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
     border:1px solid var(--line-soft);
     border-radius:var(--radius-lg);
-    padding:14px 14px 14px 16px;
-    display:flex; align-items:center; gap:12px;
+    padding:14px;
+    display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center;
     cursor:pointer;
     transition:all .15s ease;
   }
@@ -130,29 +130,36 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .item-amounts{
-    display:flex; gap:16px; flex-wrap:wrap;
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center;
   }
   .item-amt{
     display:flex; flex-direction:column;
   }
   .item-amt .label{font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.5px;}
   .item-amt .value{
-    font-family:'JetBrains Mono', monospace; font-size:14px; font-weight:600;
+    font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600;
     color:var(--text);
   }
+  .item-diff{
+    font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700;
+    padding:2px 8px; border-radius:8px;
+  }
+  .item-diff.balanced{color:var(--ember-2); background:rgba(255,149,0,.12);}
+  .item-diff.excess{color:var(--good); background:rgba(51,207,125,.12);}
+  .item-diff.shortage{color:var(--bad); background:rgba(255,59,59,.12);}
+
+  .item-creator{
+    font-size:11px; color:var(--text-faint); margin-top:4px;
+  }
+
   .item-status{
-    font-size:11px; font-weight:700; letter-spacing:.5px;
-    padding:3px 8px; border-radius:12px;
-    text-transform:uppercase; white-space:nowrap;
+    font-size:10px; font-weight:700; letter-spacing:.5px;
+    padding:4px 10px; border-radius:12px;
+    text-transform:uppercase; white-space:nowrap; text-align:center;
   }
   .item-status.balanced{color:var(--ember-2); background:rgba(255,149,0,.12);}
   .item-status.excess{color:var(--good); background:rgba(51,207,125,.12);}
   .item-status.shortage{color:var(--bad); background:rgba(255,59,59,.12);}
-
-  .item-notes{
-    font-size:11px; color:var(--text-faint); margin-top:4px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
 
   .delete-btn{
     width:36px; height:36px; border-radius:50%;
@@ -270,7 +277,8 @@
 
 <script>
 (function(){
-  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw7g9t0QvPOGA5wzXwZqe_NMWAefWfYJsjQ1-vTaFA398qmgrSTSn_jQYHTsCKC2_XC8w/exec';
+  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwe9_pYFa_ac8U1XUkrx6Kiaks1867f8OAbh6S2cfGNSU70CGprRxNMxVp2xMjIpd86/exec';
+  
   const DELETE_PASSWORD = '088227';
 
   let allRows = [];
@@ -346,20 +354,33 @@
     list.innerHTML = rows.map(r => {
       const d = r.data;
       const dateTime = d[0] || '';
-      const opening = d[1] || '0';
-      const sales = d[2] || '0';
-      const expenses = d[3] || '0';
-      const expected = d[5] || '0';
-      const current = d[6] || '0';
+      const opening = parseFloat(d[1]) || 0;
+      const sales = parseFloat(d[2]) || 0;
+      const expenses = parseFloat(d[3]) || 0;
+      const expected = parseFloat(d[5]) || 0;
+      const current = parseFloat(d[6]) || 0;
       const status = (d[7] || '').toLowerCase();
       const notes = d[8] || '';
+      const creator = d[11] || '';
 
+      const diff = current - expected;
       let statusClass = 'balanced';
-      if(status.includes('excess')) statusClass = 'excess';
-      else if(status.includes('shortage')) statusClass = 'shortage';
+      let statusLabel = 'Balanced';
+      let diffText = '₹0.00';
 
-      const statusLabel = status.includes('excess') ? 'Excess' :
-                          status.includes('shortage') ? 'Shortage' : 'Balanced';
+      if(Math.abs(diff) < 0.005){
+        statusClass = 'balanced';
+        statusLabel = 'Balanced';
+        diffText = '₹0.00';
+      } else if(diff > 0){
+        statusClass = 'excess';
+        statusLabel = 'Excess';
+        diffText = '+' + formatINR(diff);
+      } else {
+        statusClass = 'shortage';
+        statusLabel = 'Shortage';
+        diffText = '-' + formatINR(Math.abs(diff));
+      }
 
       return `
         <div class="history-item" data-index="${r.index}">
@@ -374,10 +395,11 @@
                 <span class="label">Current</span>
                 <span class="value">${formatINR(current)}</span>
               </div>
-              <span class="item-status ${statusClass}">${statusLabel}</span>
+              <span class="item-diff ${statusClass}">${diffText}</span>
             </div>
-            ${notes ? `<div class="item-notes">${escapeHtml(notes)}</div>` : ''}
+            ${creator ? `<div class="item-creator">By ${escapeHtml(creator)}</div>` : ''}
           </div>
+          <span class="item-status ${statusClass}">${statusLabel}</span>
           <div class="delete-btn" data-index="${r.index}" role="button" aria-label="Delete record">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </div>
