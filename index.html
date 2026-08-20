@@ -749,9 +749,8 @@
 
     const now = new Date();
     const dateParts = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
-    const timeParts = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true});
-    const ms = String(now.getMilliseconds()).padStart(3,'0');
-    $('rDate').textContent = dateParts + ' ' + timeParts + '.' + ms;
+    const timeParts = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
+    $('rDate').textContent = dateParts + ' ' + timeParts;
 
     // sticky bar
     $('stickyLabel').textContent = stickyLabel;
@@ -776,7 +775,7 @@
     const expected = opening + sales - totalExp;
     const diff = currentCash - expected;
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'}) + ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}) + '.' + String(now.getMilliseconds()).padStart(3,'0');
+    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'}) + ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
 
     let statusLine;
     if(Math.abs(diff) < 0.005) statusLine = `Cash Balanced: ${formatINR(0)}`;
@@ -883,7 +882,7 @@
     const diff = currentCash - expected;
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
-    const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}) + '.' + String(now.getMilliseconds()).padStart(3,'0');
+    const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
     const notes = $('notes').value.trim();
 
     let status;
