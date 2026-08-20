@@ -387,12 +387,22 @@
         <p>Cash reconciliation for today</p>
       </div>
     </div>
-    <button class="icon-btn" id="shareBtnTop" aria-label="Share report">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
-        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
-      </svg>
-    </button>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="saveBtnTop" aria-label="Save to Google Sheets">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+      </button>
+      <button class="icon-btn" id="shareBtnTop" aria-label="Share report">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <!-- Opening Balance -->
@@ -460,6 +470,14 @@
     <span class="clear-link" id="clearAutofill" style="display:none;">Enter manually instead</span>
   </div>
 
+  <!-- Notes -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Notes</div>
+    <div class="amount-field">
+      <input type="text" id="notes" placeholder="Last order ID" aria-label="Notes" style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
   <!-- Status -->
   <div class="status-card neutral" id="statusCard">
     <div class="status-glow"></div>
@@ -497,10 +515,16 @@
     <div class="s-label" id="stickyLabel">Difference</div>
     <div class="s-val neutral mono" id="stickyVal">₹0.00</div>
   </div>
-  <button class="share-fab" id="shareBtnBottom" type="button">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
-    Share
-  </button>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button class="share-fab" id="saveBtnBottom" type="button" style="background:linear-gradient(90deg, #34a853, #0f9d58);">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+      Save
+    </button>
+    <button class="share-fab" id="shareBtnBottom" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
+      Share
+    </button>
+  </div>
 </div>
 
 <div class="toast" id="toast">Copied to clipboard</div>
@@ -724,7 +748,10 @@
     $('rFinalVal').textContent = receiptVal;
 
     const now = new Date();
-    $('rDate').textContent = now.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+    const dateParts = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
+    const timeParts = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true});
+    const ms = String(now.getMilliseconds()).padStart(3,'0');
+    $('rDate').textContent = dateParts + ' ' + timeParts + '.' + ms;
 
     // sticky bar
     $('stickyLabel').textContent = stickyLabel;
@@ -749,7 +776,7 @@
     const expected = opening + sales - totalExp;
     const diff = currentCash - expected;
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'}) + ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}) + '.' + String(now.getMilliseconds()).padStart(3,'0');
 
     let statusLine;
     if(Math.abs(diff) < 0.005) statusLine = `Cash Balanced: ${formatINR(0)}`;
@@ -843,6 +870,77 @@
 
   $('shareBtnTop').addEventListener('click', doShare);
   $('shareBtnBottom').addEventListener('click', doShare);
+
+  // ---------- Save to Google Sheets ----------
+  const SHEETS_ENDPOINT = ''; // Set your Google Apps Script web app URL here
+
+  function buildSheetRow(){
+    const opening = parseNum($('opening').value);
+    const sales = parseNum($('sales').value);
+    const totalExp = expenses.reduce((s,e) => s + (e.amount||0), 0);
+    const currentCash = parseNum($('currentCash').value);
+    const expected = opening + sales - totalExp;
+    const diff = currentCash - expected;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
+    const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}) + '.' + String(now.getMilliseconds()).padStart(3,'0');
+    const notes = $('notes').value.trim();
+
+    let status;
+    if(Math.abs(diff) < 0.005) status = 'Balanced';
+    else if(diff > 0) status = 'Excess +' + diff.toFixed(2);
+    else status = 'Shortage ' + diff.toFixed(2);
+
+    const expenseDetails = expenses.filter(e => e.reason || e.amount).map(e => (e.reason || 'Expense') + ': ₹' + (e.amount||0).toFixed(2)).join('; ');
+
+    const usedDenoms = denoms.filter(d => (denomQty[d]||0) > 0);
+    const denomDetails = usedDenoms.map(d => '₹' + d + 'x' + denomQty[d]).join(', ');
+
+    return [
+      dateStr + ' ' + timeStr,
+      opening.toFixed(2),
+      sales.toFixed(2),
+      totalExp.toFixed(2),
+      expenseDetails,
+      expected.toFixed(2),
+      currentCash.toFixed(2),
+      status,
+      notes,
+      denomDetails,
+      denomTotalValue().toFixed(2)
+    ];
+  }
+
+  async function saveToSheet(){
+    if(!SHEETS_ENDPOINT){
+      showToast('Configure SHEETS_ENDPOINT in script');
+      return;
+    }
+
+    const btn = $('saveBtnBottom');
+    const origText = btn.innerHTML;
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Saving...';
+    btn.disabled = true;
+
+    try{
+      const row = buildSheetRow();
+      const res = await fetch(SHEETS_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({row: row})
+      });
+      showToast('Saved to Google Sheets');
+    }catch(err){
+      showToast('Save failed — check endpoint');
+    }finally{
+      btn.innerHTML = origText;
+      btn.disabled = false;
+    }
+  }
+
+  $('saveBtnTop').addEventListener('click', saveToSheet);
+  $('saveBtnBottom').addEventListener('click', saveToSheet);
 
   // init
   renderExpenses();
