@@ -388,6 +388,12 @@
       </div>
     </div>
     <div style="display:flex; gap:8px;">
+      <a href="history.html" class="icon-btn" aria-label="View history" style="text-decoration:none;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </a>
       <button class="icon-btn" id="saveBtnTop" aria-label="Save to Google Sheets">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -871,8 +877,8 @@
   $('shareBtnBottom').addEventListener('click', doShare);
 
   // ---------- Save to Google Sheets ----------
-  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw7g9t0QvPOGA5wzXwZqe_NMWAefWfYJsjQ1-vTaFA398qmgrSTSn_jQYHTsCKC2_XC8w/exec';
-
+  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwe9_pYFa_ac8U1XUkrx6Kiaks1867f8OAbh6S2cfGNSU70CGprRxNMxVp2xMjIpd86/exec';
+  
   function buildSheetRow(){
     const opening = parseNum($('opening').value);
     const sales = parseNum($('sales').value);
