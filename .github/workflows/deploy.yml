@@ -42,13 +42,15 @@ jobs:
 
       - name: Check build output
         run: |
-          if [ -d "dist" ]; then
-            echo "dist directory found"
-            ls -la dist
-          else
-            echo "dist directory not found, checking for other outputs..."
-            ls -la
+          if [ -d ".expo/web" ]; then
+            echo ".expo/web directory found"
+            ls -la .expo/web
           fi
+
+      - name: Copy build to dist
+        run: |
+          mkdir -p dist
+          cp -r .expo/web/* dist/
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
