@@ -68,7 +68,7 @@ export function OrderTypeSelector({
               className={cn(
                 "p-4 rounded-2xl border-2 active:scale-95 flex-row items-center gap-4",
                 selectedType === orderType.type
-                  ? "bg-brand-teal/20 border-brand-teal"
+                  ? "bg-brand-info/20 border-brand-info"
                   : "bg-card border-border"
               )}
             >
@@ -77,7 +77,7 @@ export function OrderTypeSelector({
                 <Text
                   className={cn(
                     "text-base font-semibold",
-                    selectedType === orderType.type ? "text-brand-teal" : "text-foreground"
+                    selectedType === orderType.type ? "text-brand-info" : "text-foreground"
                   )}
                 >
                   {orderType.label}
@@ -87,7 +87,7 @@ export function OrderTypeSelector({
                 </Text>
               </View>
               {selectedType === orderType.type && (
-                <View className="w-6 h-6 rounded-full bg-brand-teal items-center justify-center">
+                <View className="w-6 h-6 rounded-full bg-brand-info items-center justify-center">
                   <Text className="text-white text-xs font-bold">✓</Text>
                 </View>
               )}
@@ -104,7 +104,7 @@ export function OrderTypeSelector({
             <Text className="text-secondary-foreground font-semibold">Cancel</Text>
           </Button>
           <Button
-            className="flex-1 bg-brand-teal"
+            className="flex-1 bg-brand-info"
             onPress={() => selectedType && handleSelect(selectedType)}
             disabled={!selectedType}
           >

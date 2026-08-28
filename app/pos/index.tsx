@@ -14,32 +14,32 @@ import { cn } from "@/lib/utils";
 
 const TABLE_STATUS_CONFIG = {
   AVAILABLE: { 
-    bg: "bg-brand-black", 
+    bg: "bg-brand-dark", 
     border: "border-2 border-white/20", 
     label: "Empty", 
     dotColor: "bg-white/40",
     iconColor: "text-white/70"
   },
   OCCUPIED: { 
-    bg: "bg-brand-red/85", 
-    border: "border-2 border-brand-red/60", 
+    bg: "bg-brand-orange/90", 
+    border: "border-2 border-brand-orange/60", 
     label: "Order", 
-    dotColor: "bg-brand-yellow",
+    dotColor: "bg-brand-warning",
     iconColor: "text-white/80"
   },
   SETTLED: { 
-    bg: "bg-emerald-600/85", 
-    border: "border-2 border-emerald-500/60", 
+    bg: "bg-brand-success/85", 
+    border: "border-2 border-brand-success/60", 
     label: "Paid", 
-    dotColor: "bg-emerald-400",
+    dotColor: "bg-brand-success",
     iconColor: "text-white/80"
   },
   RESERVED: { 
-    bg: "bg-brand-yellow/30", 
-    border: "border-2 border-brand-yellow/50", 
+    bg: "bg-brand-warning/30", 
+    border: "border-2 border-brand-warning/50", 
     label: "Reserved", 
-    dotColor: "bg-brand-yellow",
-    iconColor: "text-brand-black/70"
+    dotColor: "bg-brand-warning",
+    iconColor: "text-brand-dark/70"
   },
 };
 
@@ -91,9 +91,9 @@ export default function TablesScreen() {
   };
 
   const KOT_STATUS_CONFIG = {
-    SENT: { bg: "bg-brand-yellow", label: "Sent", textColor: "text-brand-black" },
-    IN_PROGRESS: { bg: "bg-brand-teal", label: "In Progress", textColor: "text-white" },
-    COMPLETED: { bg: "bg-emerald-600", label: "Completed", textColor: "text-white" },
+    SENT: { bg: "bg-brand-warning", label: "Sent", textColor: "text-brand-dark" },
+    IN_PROGRESS: { bg: "bg-brand-info", label: "In Progress", textColor: "text-white" },
+    COMPLETED: { bg: "bg-brand-success", label: "Completed", textColor: "text-white" },
   };
 
   return (
@@ -114,7 +114,7 @@ export default function TablesScreen() {
           headerRight: () => (
             <Pressable
               onPress={() => setOrderTypeSelectorOpen(true)}
-              className="flex-row items-center gap-2 px-4 py-2 bg-brand-teal rounded-lg active:opacity-70 mr-4"
+              className="flex-row items-center gap-2 px-4 py-2 bg-brand-info rounded-lg active:opacity-70 mr-4"
             >
               <Text className="text-white font-semibold text-sm">
                 {currentOrderType
@@ -145,7 +145,7 @@ export default function TablesScreen() {
       <ScrollView className="flex-1 p-4">
         {AREAS.map((area) => (
           <View key={area.id} className="mb-8">
-            <Text className="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4 px-1">
+            <Text className="text-sm font-semibold text-brand-orange uppercase tracking-widest mb-4 px-1">
               {area.name}
             </Text>
             <View style={{ gap }}>

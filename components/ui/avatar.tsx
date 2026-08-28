@@ -29,11 +29,11 @@ function getInitials(name: string): string {
 
 function getColor(name: string): string {
   const colors = [
-    "bg-brand-teal",
-    "bg-brand-maroon",
-    "bg-brand-red",
+    "bg-brand-info",
+    "bg-brand-orange",
+    "bg-brand-error",
     "bg-amber-600",
-    "bg-emerald-600",
+    "bg-brand-success",
     "bg-sky-600",
     "bg-purple-600",
   ];

@@ -86,7 +86,7 @@ export function ItemSwapModal({
                       className={cn(
                         "p-3 rounded-lg border-2 flex-row items-center justify-between",
                         selectedItemIds.includes(item.id)
-                          ? "bg-brand-teal/20 border-brand-teal"
+                          ? "bg-brand-info/20 border-brand-info"
                           : "bg-background border-border"
                       )}
                     >
@@ -100,7 +100,7 @@ export function ItemSwapModal({
                         className={cn(
                           "w-5 h-5 rounded border-2 items-center justify-center",
                           selectedItemIds.includes(item.id)
-                            ? "bg-brand-teal border-brand-teal"
+                            ? "bg-brand-info border-brand-info"
                             : "border-border"
                         )}
                       >
@@ -135,7 +135,7 @@ export function ItemSwapModal({
                       className={cn(
                         "p-3 rounded-lg border-2 flex-row items-center justify-between",
                         targetTableId === table.id
-                          ? "bg-brand-teal/20 border-brand-teal"
+                          ? "bg-brand-info/20 border-brand-info"
                           : "bg-background border-border"
                       )}
                     >
@@ -151,7 +151,7 @@ export function ItemSwapModal({
                         className={cn(
                           "w-5 h-5 rounded-full border-2",
                           targetTableId === table.id
-                            ? "bg-brand-teal border-brand-teal"
+                            ? "bg-brand-info border-brand-info"
                             : "border-border"
                         )}
                       />
@@ -173,7 +173,7 @@ export function ItemSwapModal({
               <Text className="text-secondary-foreground font-semibold">Cancel</Text>
             </Button>
             <Button
-              className="flex-1 bg-brand-teal"
+              className="flex-1 bg-brand-info"
               onPress={handleSwap}
               disabled={selectedItemIds.length === 0 || !targetTableId}
             >

@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { formatTime, cn } from "@/lib/utils";
 
 const STATUS_CONFIG = {
-  SENT: { bg: "bg-brand-yellow", label: "Sent" },
-  IN_PROGRESS: { bg: "bg-brand-teal", label: "In Progress" },
-  COMPLETED: { bg: "bg-emerald-600", label: "Completed" },
+  SENT: { bg: "bg-brand-warning", label: "Sent" },
+  IN_PROGRESS: { bg: "bg-brand-info", label: "In Progress" },
+  COMPLETED: { bg: "bg-brand-success", label: "Completed" },
 };
 
 export default function KOTListScreen() {
@@ -65,8 +65,8 @@ export default function KOTListScreen() {
                 </View>
 
                 <View className="flex-row items-center gap-2 mb-3">
-                  <View className="bg-brand-teal/20 px-2 py-1 rounded-lg">
-                    <Text className="text-brand-teal text-xs font-medium">
+                  <View className="bg-brand-info/20 px-2 py-1 rounded-lg">
+                    <Text className="text-brand-info text-xs font-medium">
                       Table {kot.tableNumber}
                     </Text>
                   </View>

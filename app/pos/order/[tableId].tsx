@@ -97,19 +97,19 @@ export default function OrderScreen() {
           title: `Table ${tableId}`,
           headerShown: true,
           headerStyle: { backgroundColor: "#171313" },
-          headerTintColor: "#FFD900",
+          headerTintColor: "#FF8C42",
           headerTitleStyle: { fontWeight: "700" },
           headerRight: () => (
             <Pressable
               onPress={() => setShowCart(!showCart)}
-              className="bg-brand-red px-4 py-2 rounded-xl flex-row items-center gap-2"
+              className="bg-brand-error px-4 py-2 rounded-xl flex-row items-center gap-2"
             >
               <Text className="text-white font-semibold text-sm">
                 🛒 {cartItems.length}
               </Text>
               {cartItems.length > 0 && (
-                <View className="bg-brand-yellow w-5 h-5 rounded-full items-center justify-center">
-                  <Text className="text-brand-black text-[10px] font-bold">
+                <View className="bg-brand-warning w-5 h-5 rounded-full items-center justify-center">
+                  <Text className="text-brand-dark text-[10px] font-bold">
                     {cartItems.reduce((s, c) => s + c.quantity, 0)}
                   </Text>
                 </View>
@@ -121,10 +121,10 @@ export default function OrderScreen() {
       <View className="flex-1 bg-background">
         {/* Existing Order Items */}
         {existingOrder && existingOrder.items.length > 0 && (
-          <View className="bg-brand-teal/10 border-b border-border p-3">
+          <View className="bg-brand-info/10 border-b border-border p-3">
             <View className="flex-row items-center justify-between mb-2">
               <View className="flex-1">
-                <Text className="text-sm font-semibold text-brand-teal">
+                <Text className="text-sm font-semibold text-brand-info">
                   Current Order (KOT #{existingOrder.kotSent ? "Sent" : "Pending"})
                 </Text>
                 {currentOrderType && (
@@ -178,7 +178,7 @@ export default function OrderScreen() {
             </ScrollView>
 
             {/* Action Buttons */}
-            <View className="flex-row gap-2 mt-3 pt-2 border-t border-brand-teal/30">
+            <View className="flex-row gap-2 mt-3 pt-2 border-t border-brand-info/30">
               <Button
                 variant="secondary"
                 size="sm"
@@ -205,13 +205,13 @@ export default function OrderScreen() {
 
         {/* Cart Panel */}
         {showCart && (
-          <View className="bg-brand-yellow/5 border-b border-brand-yellow/30 p-4">
+          <View className="bg-brand-warning/5 border-b border-brand-warning/30 p-4">
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-sm font-bold text-brand-yellow uppercase tracking-wider">
+              <Text className="text-sm font-bold text-brand-warning uppercase tracking-wider">
                 Cart
               </Text>
               <Pressable onPress={() => setShowCart(false)}>
-                <Text className="text-brand-yellow text-sm">✕</Text>
+                <Text className="text-brand-warning text-sm">✕</Text>
               </Pressable>
             </View>
             {cartItems.length === 0 ? (
@@ -280,7 +280,7 @@ export default function OrderScreen() {
                 className={cn(
                   "px-4 py-2 rounded-full mr-2",
                   selectedCategory === cat
-                    ? "bg-brand-teal"
+                    ? "bg-brand-info"
                     : "bg-secondary"
                 )}
               >
@@ -313,7 +313,7 @@ export default function OrderScreen() {
                   {item.description}
                 </Text>
                 <View className="flex-row items-center gap-2 mt-1">
-                  <Text className="text-brand-red font-semibold">
+                  <Text className="text-brand-error font-semibold">
                     {formatCurrency(item.price)}
                   </Text>
                   <Badge variant="secondary" className="px-1.5 py-0">
@@ -323,15 +323,15 @@ export default function OrderScreen() {
                   </Badge>
                 </View>
               </View>
-              <View className="bg-brand-yellow w-9 h-9 rounded-xl items-center justify-center active:scale-90">
-                <Text className="text-brand-black text-xl font-bold">+</Text>
+              <View className="bg-brand-warning w-9 h-9 rounded-xl items-center justify-center active:scale-90">
+                <Text className="text-brand-dark text-xl font-bold">+</Text>
               </View>
             </Pressable>
           ))}
         </ScrollView>
 
         {/* Bottom Actions */}
-        <View className="flex-row gap-3 p-4 bg-brand-black border-t border-border">
+        <View className="flex-row gap-3 p-4 bg-brand-dark border-t border-border">
           <Button
             variant="secondary"
             className="flex-1"
@@ -340,7 +340,7 @@ export default function OrderScreen() {
             <Text className="text-secondary-foreground font-semibold">Hold</Text>
           </Button>
           <Button
-            className="flex-1 bg-brand-red"
+            className="flex-1 bg-brand-error"
             onPress={() => {
               if (existingOrder) {
                 sendKot(existingOrder.id);
@@ -350,7 +350,7 @@ export default function OrderScreen() {
             <Text className="text-white font-semibold">Send KOT</Text>
           </Button>
           <Button
-            className="flex-1 bg-brand-teal"
+            className="flex-1 bg-brand-info"
             onPress={() => router.push(`/pos/billing/${tableId}`)}
           >
             <Text className="text-white font-semibold">Bill</Text>

@@ -4,74 +4,76 @@
 
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 160 16% 8%;
+    --background: 32 100% 96%;
+    --foreground: 15 40% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 160 16% 8%;
+    --card-foreground: 15 40% 20%;
     --popover: 0 0% 100%;
-    --popover-foreground: 160 16% 8%;
-    --primary: 45 100% 51%;
-    --primary-foreground: 160 16% 8%;
-    --secondary: 30 8% 92%;
-    --secondary-foreground: 160 16% 8%;
-    --muted: 30 8% 92%;
-    --muted-foreground: 160 4% 40%;
-    --accent: 172 66% 19%;
-    --accent-foreground: 45 100% 51%;
-    --destructive: 10 82% 44%;
+    --popover-foreground: 15 40% 20%;
+    --primary: 33 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 32 20% 90%;
+    --secondary-foreground: 15 40% 20%;
+    --muted: 32 20% 90%;
+    --muted-foreground: 15 20% 45%;
+    --accent: 33 100% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 8% 85%;
-    --input: 30 8% 85%;
-    --ring: 45 100% 51%;
+    --border: 32 20% 88%;
+    --input: 32 20% 88%;
+    --ring: 33 100% 52%;
     --radius: 0.75rem;
 
-    --brand-yellow: #FFD900;
-    --brand-maroon: #6E0F12;
-    --brand-red: #A62B18;
-    --brand-teal: #064B57;
+    --brand-orange: #FF8C42;
     --brand-cream: #FFF7E6;
-    --brand-black: #171313;
+    --brand-dark: #1A1A1A;
+    --brand-success: #4CAF50;
+    --brand-warning: #FF9500;
+    --brand-info: #2196F3;
+    --brand-error: #F44336;
     --brand-white: #FFFFFF;
 
-    --table-empty: #171313;
-    --table-order: #FF9500;
-    --table-settled: #22C55E;
-    --table-reserved: #FFD900;
+    --status-dine-in: #FF8C42;
+    --status-take-away: #FF8C42;
+    --status-served: #4CAF50;
+    --status-wait-list: #2196F3;
   }
 
   .dark {
-    --background: 200 20% 5%;
-    --foreground: 30 8% 93%;
-    --card: 200 15% 8%;
-    --card-foreground: 30 8% 93%;
-    --popover: 200 15% 8%;
-    --popover-foreground: 30 8% 93%;
-    --primary: 45 100% 51%;
-    --primary-foreground: 160 16% 8%;
-    --secondary: 200 12% 12%;
-    --secondary-foreground: 30 8% 93%;
-    --muted: 200 12% 12%;
-    --muted-foreground: 200 4% 50%;
-    --accent: 172 66% 19%;
-    --accent-foreground: 45 100% 51%;
-    --destructive: 10 82% 44%;
+    --background: 15 30% 15%;
+    --foreground: 32 100% 93%;
+    --card: 15 30% 20%;
+    --card-foreground: 32 100% 93%;
+    --popover: 15 30% 20%;
+    --popover-foreground: 32 100% 93%;
+    --primary: 33 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 15 20% 25%;
+    --secondary-foreground: 32 100% 93%;
+    --muted: 15 20% 25%;
+    --muted-foreground: 15 20% 60%;
+    --accent: 33 100% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 200 12% 16%;
-    --input: 200 12% 16%;
-    --ring: 45 100% 51%;
+    --border: 15 20% 28%;
+    --input: 15 20% 28%;
+    --ring: 33 100% 52%;
 
-    --brand-yellow: #FFD900;
-    --brand-maroon: #6E0F12;
-    --brand-red: #A62B18;
-    --brand-teal: #064B57;
+    --brand-orange: #FF8C42;
     --brand-cream: #FFF7E6;
-    --brand-black: #171313;
+    --brand-dark: #1A1A1A;
+    --brand-success: #4CAF50;
+    --brand-warning: #FF9500;
+    --brand-info: #2196F3;
+    --brand-error: #F44336;
     --brand-white: #FFFFFF;
 
-    --table-empty: #171313;
-    --table-order: #FF9500;
-    --table-settled: #22C55E;
-    --table-reserved: #FFD900;
+    --status-dine-in: #FF8C42;
+    --status-take-away: #FF8C42;
+    --status-served: #4CAF50;
+    --status-wait-list: #2196F3;
   }
 }
 

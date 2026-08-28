@@ -11,11 +11,11 @@ export function HamburgerButton({ onPress, className }: HamburgerButtonProps) {
     <Pressable
       onPress={onPress}
       className={cn(
-        "w-10 h-10 items-center justify-center rounded-lg active:bg-brand-black/10 ml-4",
+        "w-10 h-10 items-center justify-center rounded-lg active:bg-brand-dark/10 ml-4",
         className
       )}
     >
-      <Text className="text-brand-black text-2xl font-bold">☰</Text>
+      <Text className="text-brand-dark text-2xl font-bold">☰</Text>
     </Pressable>
   );
 }

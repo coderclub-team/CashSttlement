@@ -162,7 +162,7 @@ export default function BillingScreen() {
                 onPress={() => setDiscountType(type)}
                 className={cn(
                   "flex-1 py-2.5 rounded-xl items-center",
-                  discountType === type ? "bg-brand-teal" : "bg-secondary"
+                  discountType === type ? "bg-brand-info" : "bg-secondary"
                 )}
               >
                 <Text
@@ -214,7 +214,7 @@ export default function BillingScreen() {
           )}
           <View className="flex-row justify-between py-3 mt-2 border-t border-border">
             <Text className="text-lg font-bold text-foreground">Total</Text>
-            <Text className="text-lg font-bold text-brand-yellow">
+            <Text className="text-lg font-bold text-brand-warning">
               {formatCurrency(total)}
             </Text>
           </View>
@@ -234,7 +234,7 @@ export default function BillingScreen() {
                   className={cn(
                     "flex-row items-center gap-2 px-4 py-3 rounded-xl border",
                     selectedMethod === method
-                      ? "bg-brand-teal border-brand-teal"
+                      ? "bg-brand-info border-brand-info"
                       : "bg-secondary border-border"
                   )}
                 >
@@ -265,7 +265,7 @@ export default function BillingScreen() {
             <Text className="text-secondary-foreground font-semibold">Back</Text>
           </Button>
           {!isPaid ? (
-            <Button className="flex-1 bg-brand-red" onPress={handlePay}>
+            <Button className="flex-1 bg-brand-error" onPress={handlePay}>
               <Text className="text-white font-semibold">
                 Pay {formatCurrency(total)}
               </Text>

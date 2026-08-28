@@ -10,9 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { formatTime, cn } from "@/lib/utils";
 
 const STATUS_CONFIG = {
-  SENT: { bg: "bg-brand-yellow", label: "Sent" },
-  IN_PROGRESS: { bg: "bg-brand-teal", label: "In Progress" },
-  COMPLETED: { bg: "bg-emerald-600", label: "Completed" },
+  SENT: { bg: "bg-brand-warning", label: "Sent" },
+  IN_PROGRESS: { bg: "bg-brand-info", label: "In Progress" },
+  COMPLETED: { bg: "bg-brand-success", label: "Completed" },
 };
 
 export default function KOTDetailScreen() {
@@ -112,8 +112,8 @@ export default function KOTDetailScreen() {
           </View>
 
           <View className="flex-row items-center gap-3 mb-3">
-            <View className="bg-brand-teal/20 px-3 py-1.5 rounded-lg">
-              <Text className="text-brand-teal text-sm font-medium">
+            <View className="bg-brand-info/20 px-3 py-1.5 rounded-lg">
+              <Text className="text-brand-info text-sm font-medium">
                 Table {kot.tableNumber}
               </Text>
             </View>
@@ -171,9 +171,9 @@ export default function KOTDetailScreen() {
                     </Pressable>
                     <Pressable
                       onPress={() => handleCancelItem(idx)}
-                      className="w-7 h-7 rounded-lg bg-brand-red/20 items-center justify-center"
+                      className="w-7 h-7 rounded-lg bg-brand-error/20 items-center justify-center"
                     >
-                      <Text className="text-brand-red text-xs">✕</Text>
+                      <Text className="text-brand-error text-xs">✕</Text>
                     </Pressable>
                   </View>
                 )}
