@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "CashSttlement",
+    "slug": "cashsttlement",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "cashstvation",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cashsttlement.pos"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0908"
+      },
+      "package": "com.cashsttlement.pos"
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

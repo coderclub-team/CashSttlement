@@ -1,91 +1,126 @@
-# CashSttlement
+# CashSttlement — Restaurant POS
 
-A day-end cash reconciliation web app for tracking opening balance, sales, expenses, and verifying physical cash against expected amounts.
+A modern restaurant POS application built with Expo, React Native, and RN Reusables (shadcn/ui for React Native).
 
 ## Features
 
-- **Opening Balance** — Enter the day's starting cash amount
-- **Cash Sales** — Record today's cash sales
-- **Expenses** — Add multiple expenses with reason and amount; remove any entry
-- **Cash Denomination** — Count physical cash by denomination (₹500 to ₹1); auto-fill current cash from total
-- **Current Cash** — Enter manually or use denomination total
-- **Notes** — Add notes (default placeholder: "Last order ID")
-- **Live Status** — Real-time display of cash balanced, excess, or shortage
-- **Receipt Summary** — Print-style day-end summary with Indian date-time format (day, date, month, year, hours, minutes, seconds, milliseconds)
-- **Share Report** — Copy or share the report via native share sheet (on supported devices)
-- **Save to Google Sheets** — Send report data to a Google Sheet via Apps Script
+### POS (`/pos`)
+- **Table Management** — Area-based table grid with color-coded status: Black (empty), Orange (order active), Green (settled)
+- **Cart-based Ordering** — Add items to cart, adjust quantities, then send KOT
+- **KOT (Kitchen Order Ticket)** — Send orders to kitchen, modification KOTs for changes
+- **Multiple KOTs per Order** — Each order can have multiple KOTs (initial + modifications)
+- **KOT Management** — Edit, delete items, cancel items within KOTs
+- **Hold Order** — Temporarily pause an order
+- **Cancel Item/Order** — Cancel individual items or entire order
+- **Billing** — Generate bill with discount support (% or flat)
+- **Payment** — Cash, Card, UPI, Net Banking, Credit
+- **Settlement** — Mark orders as settled after payment
+- **Table Operations** — Swap tables, change table assignment, merge tables
+
+### Day End (`/dayend`)
+- Cash reconciliation tool (standalone HTML app)
+- Opening balance, sales, expenses, denomination counting
+- Receipt summary with share/print
+
+### Online (`/online`)
+- Customer-facing online ordering (coming soon)
+
+### Admin (`/admin`)
+- Restaurant settings and configuration (coming soon)
+
+### Users (`/users`)
+- Staff management with role-based access
+- Create, edit, activate/deactivate users
+
+### Roles (`/roles`)
+- Role-based permission system
+- Default roles: OWNER, MANAGER, CASHIER, CAPTAIN, KITCHEN, INVENTORY_MANAGER
+- Custom role creation with permission matrix
 
 ## Tech Stack
 
-- Vanilla HTML/CSS/JS (no frameworks)
-- Google Fonts: Bebas Neue, Space Grotesk, JetBrains Mono
-- Mobile-first responsive design
-- Dark theme with ember/orange accents
+| Layer | Technology |
+|-------|-----------|
+| Framework | Expo + Expo Router v57 |
+| Language | TypeScript 6.0 |
+| UI Primitives | RN Reusables (shadcn/ui style via @rn-primitives) |
+| Styling | Tailwind CSS (NativeWind v4) |
+| State | Zustand |
+| Data | Mock repositories (swappable for backend) |
 
-## Usage
+## Brand Theme
 
-Open `index.html` in any modern browser. No server required.
+| Token | Color | Hex | Usage |
+|-------|-------|-----|-------|
+| Brand Yellow | 🟡 | `#FFD900` | Primary brand/accent |
+| Brand Maroon | 🟥 | `#6E0F12` | Logo, strong emphasis |
+| Brand Red | 🔴 | `#A62B18` | Prices, food/action emphasis |
+| Brand Teal | 🔵 | `#064B57` | Main text / navigation |
+| Brand Cream | 🟨 | `#FFF7E6` | Brand background |
+| Black | ⚫ | `#171313` | Strong text / empty tables |
+| White | ⚪ | `#FFFFFF` | Cards / surfaces |
+
+## Table Status Colors
+
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Empty | Black (`#171313`) | No active order |
+| Order Active | Orange (`#FF9500`) | Order in progress |
+| Settled | Green (`#22C55E`) | Payment settled |
+| Reserved | Yellow (`#FFD900`) | Table reserved |
+
+## Getting Started
 
 ```bash
-open index.html
+# Install dependencies
+npm install
+
+# Start development server
+npx expo start
+
+# Start web
+npx expo start --web
 ```
 
-## How It Works
+## Project Structure
 
 ```
-Expected Cash = Opening Balance + Cash Sales - Total Expenses
-Difference    = Current Cash - Expected Cash
+├── app/                    # Expo Router routes
+│   ├── dayend/             # Day-end cash reconciliation
+│   ├── pos/                # POS core (tables, orders, KOT, billing)
+│   ├── online/             # Online ordering (placeholder)
+│   ├── admin/              # Admin panel (placeholder)
+│   ├── users/              # User management
+│   └── roles/              # Role management
+├── components/
+│   ├── ui/                 # RN Reusables (shadcn/ui style)
+│   │   ├── button.tsx
+│   │   ├── card.tsx
+│   │   ├── badge.tsx
+│   │   ├── input.tsx
+│   │   ├── separator.tsx
+│   │   ├── avatar.tsx
+│   │   ├── tabs.tsx
+│   │   ├── dialog.tsx
+│   │   └── sheet.tsx
+│   ├── layout/             # App shell components
+│   └── pos/                # POS-specific components
+├── lib/                    # Utilities, mock data
+├── stores/                 # Zustand state stores
+├── types/                  # TypeScript type definitions
+└── public/dayend/          # Standalone day-end HTML app
 ```
 
-- **Difference = 0** → Cash Balanced
-- **Difference > 0** → Cash Excess
-- **Difference < 0** → Cash Shortage
+## Roles & Permissions
 
-## Google Sheets Integration
-
-### Setup
-
-1. Create a new Google Sheet and note the Spreadsheet ID from the URL
-2. Open **Extensions > Apps Script** in Google Sheets
-3. Paste this script and replace `SHEET_NAME` with your sheet name:
-
-```javascript
-function doPost(e) {
-  const data = JSON.parse(e.postData.contents);
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
-  sheet.appendRow(data.row);
-  return ContentService.createTextOutput('OK');
-}
-```
-
-4. Deploy as **Web App**:
-   - Click **Deploy > New deployment**
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   - Click **Deploy** and copy the web app URL
-
-5. In `index.html`, set the endpoint:
-
-```javascript
-const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
-```
-
-### Columns written to sheet
-
-| Column | Content |
-|--------|---------|
-| A | Date & Time (Indian format) |
-| B | Opening Balance |
-| C | Cash Sales |
-| D | Total Expenses |
-| E | Expense Details |
-| F | Expected Cash |
-| G | Current Cash |
-| H | Status |
-| I | Notes |
-| J | Denomination Details |
-| K | Physical Cash Total |
+| Role | Permissions |
+|------|------------|
+| OWNER | Full access — settings, reports, user management |
+| MANAGER | Orders, KOT, reports, inventory, discounts |
+| CASHIER | Orders, billing, payments |
+| CAPTAIN | Create orders, add items, send KOT, move items |
+| KITCHEN | View KOTs, update status |
+| INVENTORY_MANAGER | Stock, adjustments, suppliers |
 
 ## License
 

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Day End Cash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0908;
+    --bg-2: #0f0d0b;
+    --surface: #17130f;
+    --surface-2: #1f1913;
+    --line: #2b2219;
+    --line-soft: #201a14;
+    --ember-1: #ff4d00;
+    --ember-2: #ff9500;
+    --ember-3: #ffb347;
+    --glow: rgba(255,90,0,.35);
+    --text: #f4ece2;
+    --text-dim: #a89a8b;
+    --text-faint: #6e6357;
+    --good: #33cf7d;
+    --good-glow: rgba(51,207,125,.28);
+    --bad: #ff3b3b;
+    --bad-glow: rgba(255,59,59,.30);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(255,110,0,.10), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, rgba(255,60,0,.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:110px;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  ::selection{background:var(--ember-1); color:#160c05;}
+  :focus-visible{outline:2px solid var(--ember-2); outline-offset:2px; border-radius:6px;}
+
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 8px;}
+
+  /* HEADER */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 2px 22px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .flame-mark{
+    width:34px; height:34px; flex:0 0 auto;
+    filter:drop-shadow(0 0 10px var(--glow));
+  }
+  .brand h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:30px; letter-spacing:.5px; line-height:1;
+    margin:0;
+    background:linear-gradient(180deg, #fff 0%, var(--ember-3) 120%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .brand p{margin:2px 0 0; font-size:12.5px; color:var(--text-dim); letter-spacing:.2px;}
+  .icon-btn{
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ember-2);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .icon-btn:active{transform:scale(.92);}
+  .icon-btn:hover{border-color:var(--ember-1); box-shadow:0 0 0 4px rgba(255,77,0,.10);}
+
+  /* CARDS */
+  .card{
+    background:linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius-lg);
+    padding:16px 16px 18px;
+    margin-bottom:14px;
+    position:relative;
+  }
+  .card-label{
+    display:flex; align-items:center; gap:8px;
+    font-size:12.5px; letter-spacing:.6px; text-transform:uppercase;
+    color:var(--text-dim); font-weight:600; margin-bottom:10px;
+  }
+  .card-label .dot{width:6px; height:6px; border-radius:50%; background:var(--ember-1); box-shadow:0 0 8px var(--glow);}
+
+  .amount-field{
+    display:flex; align-items:center; gap:8px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:12px 14px;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .amount-field:focus-within{border-color:var(--ember-1); box-shadow:0 0 0 3px rgba(255,77,0,.14);}
+  .amount-field .rupee{font-size:19px; color:var(--ember-2); font-weight:700;}
+  .amount-field input{
+    flex:1; min-width:0;
+    background:transparent; border:none; outline:none;
+    color:var(--text); font-size:21px; font-weight:600;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .amount-field input::placeholder{color:var(--text-faint); font-weight:500;}
+
+  /* EXPENSES */
+  .expense-row{
+    display:grid; grid-template-columns:1fr auto auto; gap:8px;
+    align-items:center;
+    margin-bottom:9px;
+  }
+  .expense-row input[type="text"]{
+    background:var(--bg); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:11px 12px; color:var(--text); font-size:14px; font-family:inherit;
+    outline:none; min-width:0; width:100%;
+  }
+  .expense-row input[type="text"]:focus{border-color:var(--ember-1);}
+  .expense-row .exp-amt{
+    display:flex; align-items:center; gap:4px;
+    background:var(--bg); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:0 10px; width:118px;
+  }
+  .expense-row .exp-amt span{color:var(--ember-2); font-size:13px; font-weight:700;}
+  .expense-row .exp-amt input{
+    border:none; background:transparent; outline:none; color:var(--text);
+    font-family:'JetBrains Mono', monospace; font-size:14px; padding:11px 0; width:100%; min-width:0;
+  }
+  .row-del{
+    width:36px; height:36px; border-radius:50%;
+    border:1px solid var(--line); background:var(--bg);
+    color:var(--bad); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex:0 0 auto; transition:all .15s ease;
+  }
+  .row-del:hover{border-color:var(--bad); background:rgba(255,59,59,.08);}
+  .add-expense{
+    width:100%; margin-top:4px;
+    background:transparent; border:1.5px dashed var(--line);
+    color:var(--ember-2); font-weight:600; font-size:14px;
+    padding:11px; border-radius:var(--radius-sm); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:all .15s ease; font-family:inherit;
+  }
+  .add-expense:hover{border-color:var(--ember-1); background:rgba(255,77,0,.06);}
+  .expense-total{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);
+    font-size:13.5px; color:var(--text-dim); font-weight:600;
+  }
+  .expense-total b{color:var(--ember-2); font-family:'JetBrains Mono', monospace; font-size:17px;}
+  .empty-expense{color:var(--text-faint); font-size:13px; padding:6px 2px 10px; font-style:italic;}
+
+  /* DENOMINATION */
+  .denom-toggle{
+    display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; user-select:none;
+  }
+  .denom-toggle .chev{
+    transition:transform .25s ease; color:var(--ember-2);
+  }
+  .denom-toggle.open .chev{transform:rotate(180deg);}
+  .denom-body{
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+  }
+  .denom-body.open{max-height:900px;}
+  .denom-list{padding-top:14px;}
+  .denom-row{
+    display:grid; grid-template-columns:64px 1fr 90px; align-items:center; gap:10px;
+    padding:7px 0;
+  }
+  .denom-row .note{
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:14.5px;
+    color:var(--ember-3);
+    background:rgba(255,149,0,.08); border:1px solid rgba(255,149,0,.22);
+    border-radius:8px; text-align:center; padding:6px 2px;
+  }
+  .denom-row .qty-wrap{display:flex; align-items:center; gap:6px;}
+  .qty-btn{
+    width:30px; height:30px; border-radius:8px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .qty-btn:active{background:var(--surface-2);}
+  .denom-row input[type="number"]{
+    width:100%; text-align:center; background:var(--bg); border:1px solid var(--line);
+    border-radius:8px; color:var(--text); font-family:'JetBrains Mono', monospace;
+    font-size:14px; padding:6px 2px; outline:none;
+  }
+  .denom-row .sub{
+    text-align:right; font-family:'JetBrains Mono', monospace; font-size:13.5px; color:var(--text-dim);
+  }
+  .denom-total{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:10px; padding:12px 14px; border-radius:var(--radius-sm);
+    background:linear-gradient(90deg, rgba(255,77,0,.10), rgba(255,149,0,.04));
+    border:1px solid rgba(255,149,0,.25);
+  }
+  .denom-total .lbl{font-size:12.5px; letter-spacing:.4px; color:var(--text-dim); text-transform:uppercase; font-weight:600;}
+  .denom-total .val{font-family:'JetBrains Mono', monospace; font-weight:700; font-size:18px; color:var(--ember-2);}
+  .use-total-btn{
+    width:100%; margin-top:10px; padding:11px; border-radius:var(--radius-sm);
+    border:none; cursor:pointer; font-weight:700; font-size:14px; font-family:inherit;
+    color:#170c04; background:linear-gradient(90deg, var(--ember-2), var(--ember-1));
+    box-shadow:0 4px 16px rgba(255,90,0,.25);
+  }
+  .use-total-btn:active{transform:translateY(1px);}
+
+  /* CURRENT CASH */
+  .autofill-tag{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11px; color:var(--good); background:rgba(51,207,125,.10);
+    border:1px solid rgba(51,207,125,.3); padding:3px 8px; border-radius:20px;
+    margin-left:auto; font-weight:600;
+  }
+  .clear-link{
+    font-size:12px; color:var(--text-dim); text-decoration:underline; cursor:pointer;
+    margin-top:8px; display:inline-block;
+  }
+  .clear-link:hover{color:var(--ember-2);}
+
+  /* STATUS CARD */
+  .status-card{
+    border-radius:var(--radius-lg);
+    padding:22px 18px 20px;
+    text-align:center;
+    position:relative; overflow:hidden;
+    border:1px solid var(--line-soft);
+    transition:border-color .3s ease, background .3s ease;
+  }
+  .status-card.neutral{background:var(--surface);}
+  .status-card.excess{
+    background:linear-gradient(180deg, rgba(51,207,125,.14), var(--surface) 70%);
+    border-color:rgba(51,207,125,.35);
+  }
+  .status-card.shortage{
+    background:linear-gradient(180deg, rgba(255,59,59,.14), var(--surface) 70%);
+    border-color:rgba(255,59,59,.35);
+  }
+  .status-card.balanced{
+    background:linear-gradient(180deg, rgba(255,149,0,.14), var(--surface) 70%);
+    border-color:rgba(255,149,0,.35);
+  }
+  .status-glow{
+    position:absolute; inset:-40% -20% auto -20%; height:70%;
+    filter:blur(40px); opacity:.5; pointer-events:none; z-index:0;
+  }
+  .status-card.excess .status-glow{background:radial-gradient(circle, var(--good), transparent 70%);}
+  .status-card.shortage .status-glow{background:radial-gradient(circle, var(--bad), transparent 70%); animation:flicker 2.4s infinite ease-in-out;}
+  .status-card.balanced .status-glow{background:radial-gradient(circle, var(--ember-1), transparent 70%);}
+  @keyframes flicker{
+    0%,100%{opacity:.45; transform:scale(1);}
+    50%{opacity:.65; transform:scale(1.06);}
+  }
+  .status-tag{
+    position:relative; z-index:1;
+    font-size:12.5px; letter-spacing:1.2px; text-transform:uppercase; font-weight:700;
+    color:var(--text-dim); margin-bottom:6px;
+  }
+  .status-card.excess .status-tag{color:var(--good);}
+  .status-card.shortage .status-tag{color:var(--bad);}
+  .status-card.balanced .status-tag{color:var(--ember-2);}
+  .status-value{
+    position:relative; z-index:1;
+    font-family:'Bebas Neue', sans-serif;
+    font-size:52px; letter-spacing:1px; line-height:1;
+    transition:transform .2s ease;
+  }
+  .status-card.excess .status-value{color:var(--good); text-shadow:0 0 26px var(--good-glow);}
+  .status-card.shortage .status-value{color:var(--bad); text-shadow:0 0 26px var(--bad-glow);}
+  .status-card.balanced .status-value{color:var(--ember-2); text-shadow:0 0 26px var(--glow);}
+  .status-card.neutral .status-value{color:var(--text-faint); font-size:38px;}
+  .status-sub{position:relative; z-index:1; font-size:12px; color:var(--text-faint); margin-top:8px;}
+
+  /* RECEIPT SUMMARY */
+  .receipt-shell{margin-top:16px; margin-bottom:14px;}
+  .receipt-title{
+    font-family:'Bebas Neue', sans-serif; letter-spacing:1.5px; font-size:15px;
+    color:var(--text-dim); text-align:center; margin-bottom:8px;
+  }
+  .receipt{
+    background:#100d0a;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:20px 18px 16px;
+    font-family:'JetBrains Mono', monospace;
+    position:relative;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);
+    --notch: 14px;
+    -webkit-mask-image:
+      radial-gradient(circle at var(--notch) var(--notch), transparent var(--notch), #000 calc(var(--notch) + .5px)),
+      radial-gradient(circle at calc(100% - var(--notch)) var(--notch), transparent var(--notch), #000 calc(var(--notch) + .5px));
+    mask-image:
+      radial-gradient(circle at var(--notch) var(--notch), transparent var(--notch), #000 calc(var(--notch) + .5px)),
+      radial-gradient(circle at calc(100% - var(--notch)) var(--notch), transparent var(--notch), #000 calc(var(--notch) + .5px));
+  }
+  .receipt::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:0;
+    border-top:2px dashed var(--line);
+  }
+  .receipt-zig-top, .receipt-zig-bottom{
+    height:9px;
+    background-image: linear-gradient(135deg, #100d0a 25%, transparent 25%), linear-gradient(-135deg, #100d0a 25%, transparent 25%);
+    background-size:14px 14px;
+    background-color:transparent;
+  }
+  .receipt-row{
+    display:flex; justify-content:space-between; font-size:13px;
+    color:var(--text-dim); padding:4px 0;
+  }
+  .receipt-row b{color:var(--text); font-weight:600;}
+  .receipt-divider{border-top:1px dashed var(--line); margin:10px 0;}
+  .receipt-row.strong{font-size:14.5px;}
+  .receipt-row.strong b{color:var(--ember-2); font-size:16px;}
+  .receipt-final{
+    text-align:center; margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);
+  }
+  .receipt-final .f-tag{font-size:11.5px; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint);}
+  .receipt-final .f-val{font-family:'Bebas Neue', sans-serif; font-size:30px; letter-spacing:1px; margin-top:2px;}
+  .receipt-final.excess .f-val{color:var(--good);}
+  .receipt-final.shortage .f-val{color:var(--bad);}
+  .receipt-final.balanced .f-val{color:var(--ember-2);}
+  .receipt-meta{text-align:center; font-size:11px; color:var(--text-faint); margin-top:12px; letter-spacing:.4px;}
+
+  /* STICKY BAR */
+  .sticky-bar{
+    position:fixed; left:0; right:0; bottom:0;
+    background:rgba(10,9,8,.92); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; justify-content:space-between;
+    z-index:50;
+  }
+  .sticky-bar .s-label{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.5px;}
+  .sticky-bar .s-val{font-family:'JetBrains Mono', monospace; font-weight:700; font-size:18px;}
+  .sticky-bar .s-val.excess{color:var(--good);}
+  .sticky-bar .s-val.shortage{color:var(--bad);}
+  .sticky-bar .s-val.balanced{color:var(--ember-2);}
+  .sticky-bar .s-val.neutral{color:var(--text-faint);}
+  .share-fab{
+    display:flex; align-items:center; gap:7px;
+    background:linear-gradient(90deg, var(--ember-2), var(--ember-1));
+    color:#170c04; border:none; padding:11px 18px; border-radius:30px;
+    font-weight:700; font-size:13.5px; cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 18px rgba(255,90,0,.3);
+  }
+  .share-fab:active{transform:translateY(1px);}
+
+  .toast{
+    position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(10px);
+    background:var(--surface-2); border:1px solid var(--ember-1); color:var(--text);
+    padding:10px 18px; border-radius:30px; font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:100;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (min-width:640px){
+    .status-value{font-size:60px;}
+    .brand h1{font-size:34px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg class="flame-mark" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2c1 3-2 4-2 7a3 3 0 006 0c0-1-.5-2-.5-2 2 1 3.5 3.5 3.5 6a7 7 0 11-14 0c0-4 2.5-6 4-8.5C9.5 3 11 2 12 2z"
+          fill="url(#g)"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffb347"/><stop offset="100%" stop-color="#ff4d00"/>
+        </linearGradient></defs>
+      </svg>
+      <div>
+        <h1>Day End Cash</h1>
+        <p>Cash reconciliation for today</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="history.html" class="icon-btn" aria-label="View history" style="text-decoration:none;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </a>
+      <button class="icon-btn" id="saveBtnTop" aria-label="Save to Google Sheets">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+      </button>
+      <button class="icon-btn" id="shareBtnTop" aria-label="Share report">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Opening Balance -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Day's Opening Balance</div>
+    <div class="amount-field">
+      <span class="rupee">₹</span>
+      <input type="text" inputmode="decimal" id="opening" placeholder="0.00" aria-label="Day's opening balance">
+    </div>
+  </div>
+
+  <!-- Cash Sales -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Today's Cash Sales</div>
+    <div class="amount-field">
+      <span class="rupee">₹</span>
+      <input type="text" inputmode="decimal" id="sales" placeholder="0.00" aria-label="Today's cash sales">
+    </div>
+  </div>
+
+  <!-- Expenses -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Expenses</div>
+    <div id="expenseList"></div>
+    <div class="empty-expense" id="emptyExpense">No expenses added yet.</div>
+    <button class="add-expense" id="addExpense" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Add Expense
+    </button>
+    <div class="expense-total">
+      <span>Total Expenses</span>
+      <b class="mono" id="totalExpenses">₹0.00</b>
+    </div>
+  </div>
+
+  <!-- Denomination -->
+  <div class="card">
+    <div class="denom-toggle" id="denomToggle">
+      <div class="card-label" style="margin-bottom:0;"><span class="dot"></span>Cash Denomination</div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+    <div class="denom-body" id="denomBody">
+      <div class="denom-list" id="denomList"></div>
+      <div class="denom-total">
+        <span class="lbl">Physical Cash</span>
+        <span class="val mono" id="denomTotal">₹0.00</span>
+      </div>
+      <button class="use-total-btn" id="useTotalBtn" type="button">Use this as Current Cash</button>
+    </div>
+  </div>
+
+  <!-- Current Cash -->
+  <div class="card">
+    <div class="card-label">
+      <span class="dot"></span>Current Cash
+      <span class="autofill-tag" id="autofillTag" style="display:none;">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        From denomination
+      </span>
+    </div>
+    <div class="amount-field">
+      <span class="rupee">₹</span>
+      <input type="text" inputmode="decimal" id="currentCash" placeholder="0.00" aria-label="Current physical cash">
+    </div>
+    <span class="clear-link" id="clearAutofill" style="display:none;">Enter manually instead</span>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Notes</div>
+    <div class="amount-field">
+      <input type="text" id="notes" placeholder="Last order ID" aria-label="Notes" style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
+  <!-- Creator Name -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Creator Name <span style="color:var(--bad);font-size:10px;margin-left:4px;">*required</span></div>
+    <div class="amount-field">
+      <input type="text" id="creatorName" placeholder="Enter your name" aria-label="Creator name" required style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
+  <!-- Mobile Number -->
+  <div class="card">
+    <div class="card-label"><span class="dot"></span>Mobile Number</div>
+    <div class="amount-field">
+      <input type="tel" id="mobileNumber" placeholder="Enter mobile number" aria-label="Mobile number" style="font-family:'Space Grotesk', system-ui, sans-serif; font-size:15px; font-weight:500;">
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-card neutral" id="statusCard">
+    <div class="status-glow"></div>
+    <div class="status-tag" id="statusTag">Enter values to reconcile</div>
+    <div class="status-value mono" id="statusValue">₹0.00</div>
+    <div class="status-sub" id="statusSub">Expected vs actual cash difference</div>
+  </div>
+
+  <!-- Receipt Summary -->
+  <div class="receipt-shell">
+    <div class="receipt-title">DAY-END SUMMARY</div>
+    <div class="receipt-zig-top"></div>
+    <div class="receipt">
+      <div class="receipt-row"><span>Date</span><b id="rDate">—</b></div>
+      <div class="receipt-divider"></div>
+      <div class="receipt-row"><span>Opening Balance</span><b id="rOpening">₹0.00</b></div>
+      <div class="receipt-row"><span>Cash Sales</span><b id="rSales">₹0.00</b></div>
+      <div class="receipt-row"><span>Expenses</span><b id="rExpenses">₹0.00</b></div>
+      <div class="receipt-divider"></div>
+      <div class="receipt-row strong"><span>Expected Cash</span><b id="rExpected">₹0.00</b></div>
+      <div class="receipt-row strong"><span>Current Cash</span><b id="rCurrent">₹0.00</b></div>
+      <div class="receipt-final balanced" id="rFinal">
+        <div class="f-tag" id="rFinalTag">Cash Balanced</div>
+        <div class="f-val mono" id="rFinalVal">₹0.00</div>
+      </div>
+      <div class="receipt-meta" id="rMeta">Day End Cash · generated report</div>
+    </div>
+    <div class="receipt-zig-bottom"></div>
+  </div>
+
+</div>
+
+<div class="sticky-bar">
+  <div>
+    <div class="s-label" id="stickyLabel">Difference</div>
+    <div class="s-val neutral mono" id="stickyVal">₹0.00</div>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button class="share-fab" id="saveBtnBottom" type="button" style="background:linear-gradient(90deg, #34a853, #0f9d58);">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+      Save
+    </button>
+    <button class="share-fab" id="shareBtnBottom" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
+      Share
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+(function(){
+  const denoms = [500,200,100,50,20,10,5,2,1];
+  let expenses = []; // {id, reason, amount}
+  let expIdSeq = 1;
+  let denomQty = {}; denoms.forEach(d => denomQty[d] = 0);
+  let currentCashSource = 'manual'; // 'manual' | 'denom'
+
+  const $ = id => document.getElementById(id);
+
+  function parseNum(v){
+    if(v === null || v === undefined) return 0;
+    const cleaned = String(v).replace(/[^0-9.]/g,'');
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+  }
+
+  // Indian number formatting: 1,25,000.00
+  function formatINR(num, withDecimals){
+    withDecimals = withDecimals !== false;
+    const neg = num < 0;
+    num = Math.abs(num);
+    let fixed = num.toFixed(2);
+    let [intPart, decPart] = fixed.split('.');
+    let lastThree = intPart.slice(-3);
+    let other = intPart.slice(0, -3);
+    if(other !== ''){
+      lastThree = ',' + lastThree;
+      other = other.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    }
+    let formatted = other + lastThree;
+    let result = '₹' + formatted + (withDecimals ? '.' + decPart : '');
+    return (neg ? '−' : '') + result;
+  }
+
+  // ---------- Expenses ----------
+  function renderExpenses(){
+    const list = $('expenseList');
+    list.innerHTML = '';
+    $('emptyExpense').style.display = expenses.length ? 'none' : 'block';
+    expenses.forEach(exp => {
+      const row = document.createElement('div');
+      row.className = 'expense-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Reason (e.g. Milk purchase)" value="${escapeAttr(exp.reason)}" data-id="${exp.id}" class="exp-reason">
+        <div class="exp-amt"><span>₹</span><input type="text" inputmode="decimal" placeholder="0" value="${exp.amount ? exp.amount : ''}" data-id="${exp.id}" class="exp-amount"></div>
+        <div class="row-del" data-id="${exp.id}" role="button" aria-label="Remove expense">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.exp-reason').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const id = +e.target.dataset.id;
+        const exp = expenses.find(x => x.id === id);
+        if(exp) exp.reason = e.target.value;
+      });
+    });
+    list.querySelectorAll('.exp-amount').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const id = +e.target.dataset.id;
+        const exp = expenses.find(x => x.id === id);
+        if(exp) exp.amount = parseNum(e.target.value);
+        recalc();
+      });
+    });
+    list.querySelectorAll('.row-del').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const id = +e.currentTarget.dataset.id;
+        expenses = expenses.filter(x => x.id !== id);
+        renderExpenses();
+        recalc();
+      });
+    });
+  }
+  function escapeAttr(s){
+    return (s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  }
+
+  $('addExpense').addEventListener('click', () => {
+    expenses.push({id: expIdSeq++, reason:'', amount:0});
+    renderExpenses();
+    const inputs = document.querySelectorAll('.exp-reason');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+
+  // ---------- Denomination ----------
+  function renderDenoms(){
+    const list = $('denomList');
+    list.innerHTML = '';
+    denoms.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'denom-row';
+      row.innerHTML = `
+        <div class="note">₹${d}</div>
+        <div class="qty-wrap">
+          <button type="button" class="qty-btn" data-d="${d}" data-act="minus">−</button>
+          <input type="number" min="0" inputmode="numeric" value="${denomQty[d] || ''}" placeholder="0" data-d="${d}" class="qty-input">
+          <button type="button" class="qty-btn" data-d="${d}" data-act="plus">+</button>
+        </div>
+        <div class="sub" id="sub-${d}">₹0</div>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.qty-input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const d = +e.target.dataset.d;
+        denomQty[d] = Math.max(0, parseInt(e.target.value) || 0);
+        updateDenomTotals();
+      });
+    });
+    list.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const d = +e.currentTarget.dataset.d;
+        const act = e.currentTarget.dataset.act;
+        denomQty[d] = Math.max(0, (denomQty[d]||0) + (act === 'plus' ? 1 : -1));
+        renderDenoms();
+        updateDenomTotals();
+      });
+    });
+    updateDenomTotals();
+  }
+  function denomTotalValue(){
+    return denoms.reduce((sum,d) => sum + d * (denomQty[d]||0), 0);
+  }
+  function updateDenomTotals(){
+    denoms.forEach(d => {
+      const el = $('sub-' + d);
+      if(el) el.textContent = formatINR(d * (denomQty[d]||0), false);
+    });
+    $('denomTotal').textContent = formatINR(denomTotalValue());
+    if(currentCashSource === 'denom'){
+      $('currentCash').value = denomTotalValue() ? denomTotalValue().toFixed(2) : '';
+      recalc();
+    }
+  }
+
+  $('denomToggle').addEventListener('click', () => {
+    $('denomToggle').classList.toggle('open');
+    $('denomBody').classList.toggle('open');
+  });
+
+  $('useTotalBtn').addEventListener('click', () => {
+    currentCashSource = 'denom';
+    $('currentCash').value = denomTotalValue() ? denomTotalValue().toFixed(2) : '0';
+    $('currentCash').setAttribute('readonly','readonly');
+    $('autofillTag').style.display = 'inline-flex';
+    $('clearAutofill').style.display = 'inline-block';
+    recalc();
+  });
+
+  $('clearAutofill').addEventListener('click', () => {
+    currentCashSource = 'manual';
+    $('currentCash').removeAttribute('readonly');
+    $('autofillTag').style.display = 'none';
+    $('clearAutofill').style.display = 'none';
+    $('currentCash').focus();
+  });
+
+  // ---------- Calculation ----------
+  function recalc(){
+    const opening = parseNum($('opening').value);
+    const sales = parseNum($('sales').value);
+    const totalExp = expenses.reduce((s,e) => s + (e.amount||0), 0);
+    const currentCash = parseNum($('currentCash').value);
+    const expected = opening + sales - totalExp;
+    const diff = currentCash - expected;
+
+    $('totalExpenses').textContent = formatINR(totalExp);
+
+    const statusCard = $('statusCard');
+    const hasInput = (opening>0 || sales>0 || totalExp>0 || currentCash>0);
+
+    let tag, val, sub, cls, receiptTag, receiptVal, stickyLabel;
+    if(!hasInput){
+      cls = 'neutral';
+      tag = 'Enter values to reconcile';
+      val = formatINR(0);
+      sub = 'Expected vs actual cash difference';
+      receiptTag = 'Cash Balanced'; receiptVal = formatINR(0);
+      stickyLabel = 'Difference';
+    } else if(Math.abs(diff) < 0.005){
+      cls = 'balanced';
+      tag = 'Cash Balanced';
+      val = formatINR(0);
+      sub = 'Physical cash matches expected cash exactly';
+      receiptTag = 'Cash Balanced'; receiptVal = formatINR(0);
+      stickyLabel = 'Balanced';
+    } else if(diff > 0){
+      cls = 'excess';
+      tag = 'Cash Excess';
+      val = '+' + formatINR(diff);
+      sub = 'You have more cash than expected';
+      receiptTag = 'Cash Excess'; receiptVal = '+' + formatINR(diff);
+      stickyLabel = 'Excess';
+    } else {
+      cls = 'shortage';
+      tag = 'Cash Shortage';
+      val = '−' + formatINR(Math.abs(diff));
+      sub = 'You have less cash than expected';
+      receiptTag = 'Cash Shortage'; receiptVal = '−' + formatINR(Math.abs(diff));
+      stickyLabel = 'Shortage';
+    }
+
+    statusCard.className = 'status-card ' + cls;
+    $('statusTag').textContent = tag;
+    $('statusValue').textContent = val;
+    $('statusSub').textContent = sub;
+
+    // receipt
+    $('rOpening').textContent = formatINR(opening);
+    $('rSales').textContent = formatINR(sales);
+    $('rExpenses').textContent = formatINR(totalExp);
+    $('rExpected').textContent = formatINR(expected);
+    $('rCurrent').textContent = formatINR(currentCash);
+    $('rFinal').className = 'receipt-final ' + (cls === 'neutral' ? 'balanced' : cls);
+    $('rFinalTag').textContent = receiptTag;
+    $('rFinalVal').textContent = receiptVal;
+
+    const now = new Date();
+    const dateParts = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
+    const timeParts = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
+    $('rDate').textContent = dateParts + ' ' + timeParts;
+
+    // sticky bar
+    $('stickyLabel').textContent = stickyLabel;
+    const sv = $('stickyVal');
+    sv.className = 's-val mono ' + cls;
+    sv.textContent = hasInput ? (diff===0? formatINR(0) : (diff>0?'+':'−') + formatINR(Math.abs(diff))) : formatINR(0);
+  }
+
+  ['opening','sales','currentCash'].forEach(id => {
+    $(id).addEventListener('input', e => {
+      if(id === 'currentCash' && currentCashSource === 'denom') return;
+      recalc();
+    });
+  });
+
+  // ---------- Share ----------
+  function buildReport(){
+    const opening = parseNum($('opening').value);
+    const sales = parseNum($('sales').value);
+    const totalExp = expenses.reduce((s,e) => s + (e.amount||0), 0);
+    const currentCash = parseNum($('currentCash').value);
+    const expected = opening + sales - totalExp;
+    const diff = currentCash - expected;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'}) + ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
+
+    let statusLine;
+    if(Math.abs(diff) < 0.005) statusLine = `Cash Balanced: ${formatINR(0)}`;
+    else if(diff > 0) statusLine = `Cash Excess: +${formatINR(diff)}`;
+    else statusLine = `Cash Shortage: ${formatINR(Math.abs(diff))}`;
+
+    let lines = [];
+    lines.push('DAY-END CASH REPORT');
+    lines.push('');
+    lines.push(`Date: ${dateStr}`);
+    lines.push('');
+    lines.push(`Opening Balance: ${formatINR(opening)}`);
+    lines.push(`Cash Sales: ${formatINR(sales)}`);
+    lines.push(`Expenses: ${formatINR(totalExp)}`);
+    if(expenses.length){
+      expenses.filter(e=>e.reason || e.amount).forEach(e => {
+        lines.push(`  - ${e.reason || 'Expense'}: ${formatINR(e.amount||0)}`);
+      });
+    }
+    lines.push(`Expected Cash: ${formatINR(expected)}`);
+    lines.push(`Current Cash: ${formatINR(currentCash)}`);
+
+    const usedDenoms = denoms.filter(d => (denomQty[d]||0) > 0);
+    if(usedDenoms.length){
+      lines.push('');
+      lines.push('CASH DENOMINATION');
+      usedDenoms.forEach(d => {
+        lines.push(`  ₹${d} x ${denomQty[d]} = ${formatINR(d * denomQty[d], false)}`);
+      });
+      lines.push(`  Physical Cash Total: ${formatINR(denomTotalValue())}`);
+    }
+
+    lines.push('');
+    lines.push(statusLine);
+    return lines.join('\n');
+  }
+
+  function showToast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function copyFallback(text, reasonMsg){
+    navigator.clipboard && navigator.clipboard.writeText ?
+      navigator.clipboard.writeText(text).then(
+        () => showToast(reasonMsg || 'Report copied to clipboard'),
+        () => legacyCopy(text, reasonMsg)
+      ) : legacyCopy(text, reasonMsg);
+  }
+  function legacyCopy(text, reasonMsg){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showToast(reasonMsg || 'Report copied to clipboard'); }
+    catch(e){ showToast('Unable to copy — select text manually'); }
+    document.body.removeChild(ta);
+  }
+
+  async function doShare(){
+    const text = buildReport();
+    const payload = { title: 'Day-End Cash Report', text };
+
+    // Web Share API needs a secure context (https, or the hosted artifact preview).
+    // On file:// (a locally opened downloaded file) it's unavailable, so Chrome
+    // never shows the native app sheet — this detects that instead of guessing.
+    const isSecure = window.isSecureContext;
+    const canNativeShare = isSecure && !!navigator.share &&
+      (!navigator.canShare || navigator.canShare(payload));
+
+    if(canNativeShare){
+      try{
+        await navigator.share(payload);
+        return;
+      }catch(err){
+        if(err && err.name === 'AbortError') return; // user closed the sheet, do nothing
+        copyFallback(text, 'Report copied to clipboard');
+        return;
+      }
+    }
+
+    if(!isSecure){
+      copyFallback(text, 'Copied. Open this as a hosted page (not a local file) for the share sheet.');
+    } else {
+      copyFallback(text, 'Report copied to clipboard');
+    }
+  }
+
+  $('shareBtnTop').addEventListener('click', doShare);
+  $('shareBtnBottom').addEventListener('click', doShare);
+
+  // ---------- Save to Google Sheets ----------
+  const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwe9_pYFa_ac8U1XUkrx6Kiaks1867f8OAbh6S2cfGNSU70CGprRxNMxVp2xMjIpd86/exec';
+  
+  function buildSheetRow(){
+    const opening = parseNum($('opening').value);
+    const sales = parseNum($('sales').value);
+    const totalExp = expenses.reduce((s,e) => s + (e.amount||0), 0);
+    const currentCash = parseNum($('currentCash').value);
+    const expected = opening + sales - totalExp;
+    const diff = currentCash - expected;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
+    const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true}).toUpperCase();
+    const notes = $('notes').value.trim();
+    const creatorName = $('creatorName').value.trim();
+    const mobileNumber = $('mobileNumber').value.trim();
+
+    let status;
+    if(Math.abs(diff) < 0.005) status = 'Balanced';
+    else if(diff > 0) status = 'Excess +' + diff.toFixed(2);
+    else status = 'Shortage ' + diff.toFixed(2);
+
+    const expenseDetails = expenses.filter(e => e.reason || e.amount).map(e => (e.reason || 'Expense') + ': ₹' + (e.amount||0).toFixed(2)).join('; ');
+
+    const usedDenoms = denoms.filter(d => (denomQty[d]||0) > 0);
+    const denomDetails = usedDenoms.map(d => '₹' + d + 'x' + denomQty[d]).join(', ');
+
+    return [
+      dateStr + ' ' + timeStr,
+      opening.toFixed(2),
+      sales.toFixed(2),
+      totalExp.toFixed(2),
+      expenseDetails,
+      expected.toFixed(2),
+      currentCash.toFixed(2),
+      status,
+      notes,
+      denomDetails,
+      denomTotalValue().toFixed(2),
+      creatorName,
+      mobileNumber
+    ];
+  }
+
+  async function saveToSheet(){
+    if(!SHEETS_ENDPOINT){
+      showToast('Configure SHEETS_ENDPOINT in script');
+      return;
+    }
+
+    const creatorName = $('creatorName').value.trim();
+    if(!creatorName){
+      showToast('Creator name is required');
+      $('creatorName').focus();
+      return;
+    }
+
+    const btn = $('saveBtnBottom');
+    const origText = btn.innerHTML;
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Saving...';
+    btn.disabled = true;
+
+    try{
+      const row = buildSheetRow();
+      const res = await fetch(SHEETS_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({row: row})
+      });
+      showToast('Saved to Google Sheets');
+      $('creatorName').value = '';
+      $('mobileNumber').value = '';
+    }catch(err){
+      showToast('Save failed — check endpoint');
+    }finally{
+      btn.innerHTML = origText;
+      btn.disabled = false;
+    }
+  }
+
+  $('saveBtnTop').addEventListener('click', saveToSheet);
+  $('saveBtnBottom').addEventListener('click', saveToSheet);
+
+  // init
+  renderExpenses();
+  renderDenoms();
+  recalc();
+})();
+</script>
+</body>
+</html>
