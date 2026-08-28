@@ -40,17 +40,10 @@ jobs:
       - name: Build web export
         run: npm run build
 
-      - name: Check build output
+      - name: Verify build output
         run: |
-          if [ -d ".expo/web" ]; then
-            echo ".expo/web directory found"
-            ls -la .expo/web
-          fi
-
-      - name: Copy build to dist
-        run: |
-          mkdir -p dist
-          cp -r .expo/web/* dist/
+          echo "Checking dist directory..."
+          ls -la dist/ | head -20
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
