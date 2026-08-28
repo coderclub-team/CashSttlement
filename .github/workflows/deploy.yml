@@ -34,9 +34,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
+      - name: Setup Expo
+        run: npm install -g eas-cli expo-cli
+
+      - name: Build web export
         run: npm run build
-        continue-on-error: true
+
+      - name: Check build output
+        run: |
+          if [ -d "dist" ]; then
+            echo "dist directory found"
+            ls -la dist
+          else
+            echo "dist directory not found, checking for other outputs..."
+            ls -la
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
