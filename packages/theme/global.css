@@ -1,0 +1,29 @@
+/* Global theme CSS variables — kept in sync with packages/theme tokens.ts */
+:root {
+  --brand-yellow: #FFD900;
+  --brand-maroon: #6E0F12;
+  --brand-red: #A62B18;
+  --brand-teal: #064B57;
+  --brand-cream: #FFF7E6;
+  --black: #171313;
+
+  --color-background: var(--brand-cream);
+  --color-surface: #FFFFFF;
+  --color-text: #1a1a1a;
+  --color-primary: var(--brand-yellow);
+  --color-accent: var(--brand-teal);
+  --color-success: #22C55E;
+  --color-warning: #FF9500;
+  --color-error: var(--brand-red);
+}
+
+[data-theme="dark"] {
+  --color-background: #0a0908;
+  --color-surface: #111111;
+  --color-text: #FFFFFF;
+}
+
+/* Utility aliases (optional) */
+.bg-theme { background-color: var(--color-background); }
+.text-theme { color: var(--color-text); }
+.surface { background-color: var(--color-surface); }
