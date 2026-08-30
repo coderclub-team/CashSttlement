@@ -15,6 +15,7 @@
     "next:start": "cd apps/web && next start"
   },
   "dependencies": {
+    "@expo/next-adapter": "^6.0.0",
     "@rn-primitives/dialog": "^1.0.0",
     "@rn-primitives/select": "^1.0.0",
     "@rn-primitives/tabs": "^1.0.0",

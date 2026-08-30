@@ -1,19 +1,27 @@
+const { withExpo } = require('@expo/next-adapter');
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+const nextConfig = withExpo({
+  reactStrictMode: true,
+  swcMinify: true,
   experimental: {
+    forceSwcTransforms: true,
     appDir: true,
   },
+  // Ensure common native packages are transpiled for web
+  transpilePackages: [
+    'react-native',
+    'react-native-web',
+    'expo',
+    // add any other rn packages used by the project
+  ],
   webpack(config, { isServer }) {
     config.resolve = config.resolve || {};
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
-      // Ensure react-native imports resolve to react-native-web in the Next.js web build
       'react-native$': 'react-native-web',
-      // Some packages import subpaths; map them where needed
-      'react-native/Libraries/Renderer/shims/ReactNative': 'react-native-web/dist/exports/ReactNative',
     };
 
-    // Prefer web-friendly extensions before native ones
     config.resolve.extensions = [
       '.web.ts',
       '.web.tsx',
@@ -26,6 +34,6 @@ const nextConfig = {
 
     return config;
   },
-};
+});
 
 module.exports = nextConfig;
