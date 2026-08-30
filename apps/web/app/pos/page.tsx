@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 import { Card } from '../../../packages/ui/web/card';
 import { Button } from '../../../packages/ui/web/button';
@@ -12,7 +14,7 @@ export default function POSPage() {
   return (
     <main className="p-4 max-w-screen-md mx-auto">
       <header className="flex items-center justify-between mb-4">
-        <h1 className="text-lg font-bold">POS — Table Grid</h1>
+        <h1 className="text-xl font-bold">POS — Table Grid</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost">New Order</Button>
           <Button variant="primary">Day End</Button>
@@ -25,10 +27,10 @@ export default function POSPage() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm text-muted-foreground">Table</div>
-                <div className="text-xl font-semibold">#{t.number}</div>
+                <div className="text-2xl font-semibold">#{t.number}</div>
               </div>
               <div>
-                <div className="text-xs">{t.status}</div>
+                <div className="text-xs font-medium">{t.status}</div>
               </div>
             </div>
           </Card>
