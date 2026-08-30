@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { Order, OrderItem, KOT, KOTItem, OrderType, ContainerChargeConfig } from "@/types/order";
-import { Bill, DiscountType, PaymentMethod, CustomerInfo } from "@/types/billing";
+import { Bill, DiscountType, PaymentMethod, CustomerInfo, ContainerChargeInfo } from "@/types/billing";
 
 interface OrderState {
   orders: Record<string, Order>;
@@ -325,6 +325,11 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     }
     const total = subtotal + tax - discountAmount;
 
+    const containerCharges: ContainerChargeInfo = {
+      type: "NONE",
+      total: 0,
+    };
+
     const bill: Bill = {
       id: Date.now().toString(),
       orderId,
@@ -339,6 +344,7 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       tax,
       discount: discountAmount,
       discountType,
+      containerCharges,
       total,
       paymentStatus: "PENDING",
       createdAt: new Date(),

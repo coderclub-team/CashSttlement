@@ -1,0 +1,74 @@
+/* Global theme CSS variables — kept in sync with packages/theme tokens.ts */
+:root {
+  /* Brand tokens */
+  --brand-yellow: #FFD900;
+  --brand-maroon: #6E0F12;
+  --brand-red: #A62B18;
+  --brand-teal: #064B57;
+  --brand-cream: #FFF7E6;
+  --black: #171313;
+
+  /* Semantic tokens (primary source) */
+  --color-background: var(--brand-cream);
+  --color-surface: #FFFFFF;
+  --color-text: #1a1a1a;
+  --color-primary: var(--brand-yellow);
+  --color-accent: var(--brand-teal);
+  --color-success: #22C55E;
+  --color-warning: #FF9500;
+  --color-error: var(--brand-red);
+
+  /* Aliases expected by Tailwind/shadcn theme */
+  --background: var(--color-background);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: #000000;
+  --secondary: #f3f4f6;
+  --secondary-foreground: var(--color-text);
+  --muted: #f8fafc;
+  --muted-foreground: #6b7280;
+  --accent: var(--color-accent);
+  --accent-foreground: #ffffff;
+  --destructive: var(--color-error);
+  --destructive-foreground: #fff;
+  --border: #E6E6E6;
+  --input: #fff;
+  --ring: rgba(0,0,0,0.1);
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  --color-background: #0a0908;
+  --color-surface: #111111;
+  --color-text: #FFFFFF;
+
+  /* Dark aliases */
+  --background: var(--color-background);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: #000000;
+  --secondary: #111827;
+  --secondary-foreground: var(--color-text);
+  --muted: #0b1117;
+  --muted-foreground: #94a3b8;
+  --accent: var(--color-accent);
+  --accent-foreground: #ffffff;
+  --destructive: var(--color-error);
+  --destructive-foreground: #fff;
+  --border: #222;
+  --input: #111;
+  --ring: rgba(255,255,255,0.06);
+}
+
+/* Utility aliases (optional) */
+.bg-theme { background-color: var(--background); }
+.text-theme { color: var(--foreground); }
+.surface { background-color: var(--card); }

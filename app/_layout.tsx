@@ -1,38 +1,21 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Appearance } from "react-native";
 import { useColorScheme } from "nativewind";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { useAppStore } from "@/stores/app-store";
-import { resolveTheme } from "@/lib/theme";
+import { ThemeProvider, useTheme } from "../packages/theme";
 import "../global.css";
 
-export default function RootLayout() {
+function InnerLayout() {
   const { colorScheme, setColorScheme } = useColorScheme();
-  const theme = useAppStore((s) => s.theme);
+  const { resolved } = useTheme();
 
-  // Sync theme setting to NativeWind color scheme
+  // Apply resolved theme to NativeWind
   useEffect(() => {
-    const resolved = resolveTheme(theme);
     setColorScheme(resolved);
-  }, [theme, setColorScheme]);
-
-  // Listen for system appearance changes when theme is set to 'system'
-  useEffect(() => {
-    if (theme !== "system") {
-      return; // Skip listener if not using system theme
-    }
-
-    const subscription = Appearance.addChangeListener(() => {
-      // System appearance changed, re-resolve and apply theme
-      const resolved = resolveTheme("system");
-      setColorScheme(resolved);
-    });
-
-    return () => subscription.remove();
-  }, [theme, setColorScheme]);
+  }, [resolved, setColorScheme]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -48,5 +31,15 @@ export default function RootLayout() {
         />
       </AppSidebar>
     </GestureHandlerRootView>
+  );
+}
+
+export default function RootLayout() {
+  const themePref = useAppStore((s) => s.theme);
+
+  return (
+    <ThemeProvider initialPreference={themePref}>
+      <InnerLayout />
+    </ThemeProvider>
   );
 }

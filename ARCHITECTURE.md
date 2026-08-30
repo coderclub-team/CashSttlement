@@ -1,139 +1,548 @@
-# Architecture
+# Restaurant 
+        
+        OS — Cross-Platform Architecture
 
-## Phase 1: Theme & Drawer Sidebar
+## Architecture
 
-### Layout Architecture
+The application uses a monorepo with:
 
+* **Expo + Expo Router** for Android/iOS
+* **Next.js** for Web
+* **React Native Web** for sharing UI components where practical
+* **NativeWind/Tailwind** for shared styling
+* **Zustand** for client-side state
+* **Shared domain logic, repositories, types, validation, and UI packages**
+* Platform-specific routing and platform-specific components where required
+
+```text
+restaurant-pos/
+│
+├── apps/
+│   ├── mobile/                       # Expo Android/iOS
+│   │   ├── app/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   ├── +not-found.tsx
+│   │   │   │
+│   │   │   ├── dayend/
+│   │   │   │   └── index.tsx
+│   │   │   │
+│   │   │   ├── pos/
+│   │   │   │   ├── _layout.tsx
+│   │   │   │   ├── index.tsx
+│   │   │   │   ├── order/
+│   │   │   │   │   └── [tableId].tsx
+│   │   │   │   ├── kot/
+│   │   │   │   │   ├── index.tsx
+│   │   │   │   │   └── [kotId].tsx
+│   │   │   │   └── billing/
+│   │   │   │       └── [tableId].tsx
+│   │   │   │
+│   │   │   ├── online/
+│   │   │   │   └── index.tsx
+│   │   │   │
+│   │   │   ├── admin/
+│   │   │   │   └── index.tsx
+│   │   │   │
+│   │   │   ├── users/
+│   │   │   │   ├── _layout.tsx
+│   │   │   │   ├── index.tsx
+│   │   │   │   ├── new.tsx
+│   │   │   │   └── [userId].tsx
+│   │   │   │
+│   │   │   └── roles/
+│   │   │       ├── _layout.tsx
+│   │   │       ├── index.tsx
+│   │   │       └── [roleId].tsx
+│   │   │
+│   │   └── package.json
+│   │
+│   └── web/                          # Next.js Web
+│       ├── app/
+│       │   ├── layout.tsx
+│       │   ├── page.tsx
+│       │   ├── not-found.tsx
+│       │   │
+│       │   ├── dayend/
+│       │   │   └── page.tsx
+│       │   │
+│       │   ├── pos/
+│       │   │   ├── page.tsx
+│       │   │   ├── order/
+│       │   │   │   └── [tableId]/
+│       │   │   │       └── page.tsx
+│       │   │   ├── kot/
+│       │   │   │   ├── page.tsx
+│       │   │   │   └── [kotId]/
+│       │   │   │       └── page.tsx
+│       │   │   └── billing/
+│       │   │       └── [tableId]/
+│       │   │           └── page.tsx
+│       │   │
+│       │   ├── online/
+│       │   │   └── page.tsx
+│       │   │
+│       │   ├── admin/
+│       │   │   └── page.tsx
+│       │   │
+│       │   ├── users/
+│       │   │   ├── page.tsx
+│       │   │   ├── new/
+│       │   │   │   └── page.tsx
+│       │   │   └── [userId]/
+│       │   │       └── page.tsx
+│       │   │
+│       │   └── roles/
+│       │       ├── page.tsx
+│       │       └── [roleId]/
+│       │           └── page.tsx
+│       │
+│       └── package.json
+│
+├── packages/
+│   ├── ui/                           # Shared React Native/Web UI
+│   ├── components/                   # Shared business components
+│   ├── stores/                       # Zustand stores
+│   ├── domain/                       # Business/domain logic
+│   ├── repositories/                 # Data access abstraction
+│   ├── types/                        # Shared TypeScript types
+│   ├── validation/                   # Zod schemas
+│   ├── theme/                        # Theme + design tokens
+│   └── config/                       # Shared configuration
+│
+└── package.json
 ```
-app/_layout.tsx
-  └── <AppSidebar>                    // Drawer overlay (all platforms)
-        ├── <HamburgerButton />       // ☰ trigger (top-left)
-        ├── <DrawerPanel>             // Animated slide-in from left
-        │     └── <SidebarContent>    // Logo, nav items, user profile
-        ├── <DrawerBackdrop />        // Tap to close
-        └── <Stack />                 // Expo Router content (full screen)
+
+---
+
+# Phase 1: Theme & Application Shell
+
+## Platform Architecture
+
+The application has two route systems.
+
+```text
+                    Restaurant POS
+                         │
+             ┌───────────┴───────────┐
+             │                       │
+          Mobile                    Web
+             │                       │
+       Expo Router               Next.js App Router
+             │                       │
+        Android/iOS                Browser
+             │                       │
+             └───────────┬───────────┘
+                         │
+                  Shared Packages
+                         │
+          ┌──────────────┼──────────────┐
+          │              │              │
+          UI           Stores         Domain
 ```
 
-### Theme System
+The route systems should **not** be forced into one routing implementation.
 
-- CSS custom properties in `global.css` for light/dark modes
-- Tailwind config maps variables to color utilities
-- NativeWind toggles `.dark` class based on color scheme
-- System-adaptive: reads OS preference on mount, respects user override
-- Brand colors defined as both CSS variables and Tailwind tokens
+Expo Router handles native navigation.
 
-### Drawer Sidebar (All Platforms)
+Next.js App Router handles web navigation, URLs, layouts, metadata and web-specific behavior.
 
-- Animated overlay from left edge using `react-native-reanimated`
-- Semi-transparent backdrop (tap to close)
-- Hamburger button triggers open
-- Navigation: Tables, KOT, Day End, Users, Roles, Online, Admin
-- Active route highlighted with brand-teal/20 bg + brand-yellow text
-- Same behavior on web, tablet, and mobile
+---
 
-### Component Tree (Phase 1)
+# Mobile Application Shell
 
-```
-components/
-├── layout/
-│   ├── app-shell.tsx              # SafeAreaView wrapper
-│   ├── app-sidebar.tsx            # Drawer overlay + animation logic
-│   ├── sidebar.tsx                # Drawer inner content (nav items)
-│   └── hamburger-button.tsx       # ☰ trigger button
+```text
+apps/mobile/app/_layout.tsx
+
+└── <AppShell>
+      ├── <AppSidebar>
+      │     ├── <HamburgerButton />
+      │     ├── <DrawerPanel />
+      │     │     └── <SidebarContent />
+      │     └── <DrawerBackdrop />
+      │
+      └── <Stack />
 ```
 
-## Route Structure
+The mobile drawer uses:
 
+* `react-native-reanimated`
+* React Native
+* SafeAreaView
+* Expo Router navigation
+
+---
+
+# Web Application Shell
+
+```text
+apps/web/app/layout.tsx
+
+└── <AppShell>
+      ├── <WebSidebar />
+      │     └── <SidebarContent />
+      │
+      ├── <MobileDrawer />
+      │     ├── <HamburgerButton />
+      │     └── <DrawerBackdrop />
+      │
+      └── {children}
 ```
-app/
-├── _layout.tsx                    # Root layout (theme, dark mode)
-├── index.tsx                      # Dashboard / redirect to /pos
-├── +not-found.tsx                 # 404 screen
+
+On desktop web:
+
+```text
+┌──────────────┬─────────────────────────────┐
+│              │                             │
+│   Sidebar    │          Page               │
+│              │                             │
+│   Tables     │                             │
+│   KOT        │                             │
+│   Day End    │                             │
+│   Users      │                             │
+│   Roles      │                             │
+│   Online     │                             │
+│   Admin      │                             │
+│              │                             │
+└──────────────┴─────────────────────────────┘
+```
+
+On small-screen web:
+
+```text
+┌─────────────────────────────────────────────┐
+│ ☰     Restaurant POS                       │
+├─────────────────────────────────────────────┤
+│                                             │
+│                  Page                       │
+│                                             │
+└─────────────────────────────────────────────┘
+```
+
+The web sidebar can therefore be persistent on desktop and become an animated drawer on smaller screens.
+
+---
+
+# Shared Theme System
+
+Theme logic belongs in:
+
+```text
+packages/theme/
+```
+
+The theme system provides:
+
+* CSS custom properties
+* Tailwind tokens
+* NativeWind classes
+* light mode
+* dark mode
+* system preference
+* user override
+* brand colors
+
+```text
+packages/theme/
+├── global.css
+├── tokens.ts
+├── colors.ts
+└── theme-provider.tsx
+```
+
+Brand colors:
+
+```text
+brand-teal
+brand-yellow
+```
+
+Table colors:
+
+```text
+AVAILABLE  #171313
+OCCUPIED   #FF9500
+SETTLED    #22C55E
+RESERVED   #FFD900
+```
+
+Both Next.js and Expo Web consume the same CSS/Tailwind theme tokens.
+
+Native applications consume the same semantic tokens through NativeWind/theme utilities.
+
+---
+
+# Shared Component Architecture
+
+```text
+packages/
+├── ui/
+│   ├── button.tsx
+│   ├── card.tsx
+│   ├── badge.tsx
+│   ├── input.tsx
+│   ├── separator.tsx
+│   ├── avatar.tsx
+│   ├── tabs.tsx
+│   ├── dialog.tsx
+│   └── sheet.tsx
+│
+└── components/
+    ├── layout/
+    │   ├── sidebar-content.tsx
+    │   ├── hamburger-button.tsx
+    │   └── header.tsx
+    │
+    └── pos/
+        ├── table-grid.tsx
+        ├── order-panel.tsx
+        ├── kot-card.tsx
+        └── menu-item-card.tsx
+```
+
+Where possible, these components use React Native primitives:
+
+```tsx
+View
+Text
+Pressable
+ScrollView
+TextInput
+```
+
+React Native Web allows them to render on the browser.
+
+---
+
+# Platform-Specific Components
+
+When native and web behavior differs, use platform-specific implementations.
+
+```text
+packages/components/
+└── layout/
+    ├── sidebar.tsx
+    ├── sidebar.native.tsx
+    └── sidebar.web.tsx
+```
+
+For example:
+
+```text
+sidebar.native.tsx
+    ↓
+Reanimated drawer
+
+sidebar.web.tsx
+    ↓
+CSS/Next.js responsive sidebar
+```
+
+The business logic remains shared.
+
+---
+
+# Route Structure
+
+## Mobile — Expo Router
+
+```text
+apps/mobile/app/
+
+├── _layout.tsx
+├── index.tsx
+├── +not-found.tsx
 │
 ├── dayend/
-│   └── index.tsx                  # Serves static HTML from public/dayend/
+│   └── index.tsx
 │
 ├── pos/
-│   ├── _layout.tsx                # POS stack navigator
-│   ├── index.tsx                  # Table/area grid (color-coded status)
+│   ├── _layout.tsx
+│   ├── index.tsx
 │   ├── order/
-│   │   └── [tableId].tsx          # Cart-based order + menu selection
+│   │   └── [tableId].tsx
 │   ├── kot/
-│   │   ├── index.tsx              # KOT list (all active KOTs)
-│   │   └── [kotId].tsx            # KOT detail with edit/delete
+│   │   ├── index.tsx
+│   │   └── [kotId].tsx
 │   └── billing/
-│       └── [tableId].tsx          # Bill, discount, payment, settlement
+│       └── [tableId].tsx
 │
 ├── online/
-│   └── index.tsx                  # Under Construction placeholder
+│   └── index.tsx
 │
 ├── admin/
-│   └── index.tsx                  # Under Development placeholder
+│   └── index.tsx
 │
 ├── users/
-│   ├── _layout.tsx                # Users section layout
-│   ├── index.tsx                  # User list
-│   ├── new.tsx                    # Create user
-│   └── [userId].tsx               # Edit user
+│   ├── _layout.tsx
+│   ├── index.tsx
+│   ├── new.tsx
+│   └── [userId].tsx
 │
 └── roles/
-    ├── _layout.tsx                # Roles section layout
-    ├── index.tsx                  # Role list
-    └── [roleId].tsx               # Role detail/edit
+    ├── _layout.tsx
+    ├── index.tsx
+    └── [roleId].tsx
 ```
 
-## Component Architecture
+---
 
-```
-components/
-├── ui/                            # RN Reusables (shadcn/ui style)
-│   ├── button.tsx                 # Button with variants (default, destructive, outline, secondary, ghost)
-│   ├── card.tsx                   # Card, CardHeader, CardTitle, CardContent, CardFooter
-│   ├── badge.tsx                  # Badge with variants (default, secondary, destructive, success, warning, info)
-│   ├── input.tsx                  # Text input
-│   ├── separator.tsx              # Horizontal/vertical separator
-│   ├── avatar.tsx                 # Avatar with initials
-│   ├── tabs.tsx                   # Tabs, TabsList, TabsTrigger, TabsContent
-│   ├── dialog.tsx                 # Modal dialog
-│   └── sheet.tsx                  # Bottom sheet
+# Web — Next.js App Router
+
+```text
+apps/web/app/
+
+├── layout.tsx
+├── page.tsx
+├── not-found.tsx
 │
-├── layout/                        # App shell components
-│   ├── app-shell.tsx              # SafeAreaView wrapper
-│   ├── sidebar.tsx                # Desktop sidebar navigation (brand colors)
-│   └── header.tsx                 # Top bar with back + actions
+├── dayend/
+│   └── page.tsx
 │
-└── pos/                           # POS-specific components
-    ├── table-grid.tsx             # Table/area grid
-    ├── order-panel.tsx            # Order items list
-    ├── kot-card.tsx               # KOT status card
-    └── menu-item-card.tsx         # Menu item for selection
+├── pos/
+│   ├── page.tsx
+│   ├── order/
+│   │   └── [tableId]/
+│   │       └── page.tsx
+│   ├── kot/
+│   │   ├── page.tsx
+│   │   └── [kotId]/
+│   │       └── page.tsx
+│   └── billing/
+│       └── [tableId]/
+│           └── page.tsx
+│
+├── online/
+│   └── page.tsx
+│
+├── admin/
+│   └── page.tsx
+│
+├── users/
+│   ├── page.tsx
+│   ├── new/
+│   │   └── page.tsx
+│   └── [userId]/
+│       └── page.tsx
+│
+└── roles/
+    ├── page.tsx
+    └── [roleId]/
+        └── page.tsx
 ```
 
-## KOT Workflow
+The URLs remain consistent:
 
+```text
+/pos
+/pos/order/5
+/pos/kot
+/pos/kot/1001
+/pos/billing/5
+/users
+/users/new
+/users/123
+/roles
+/roles/admin
+/dayend
 ```
-Table Selected → Add to Cart → Send KOT → Kitchen Receives
-                        ↓
-              Hold Order (kitchen pauses)
-                        ↓
-           Modify Items → Modification KOT
-                        ↓
-        Cancel Items → CANCELLED section on KOT
-                        ↓
-         Cancel Order → All items cancelled
-                        ↓
-         Generate Bill → Apply Discount → Payment → Settlement
+
+---
+
+# Important Routing Rule
+
+Do not put Next.js routes inside the Expo `app/` directory.
+
+Instead:
+
+```text
+apps/mobile/app/
+        ↓
+Expo Router
+
+apps/web/app/
+        ↓
+Next.js App Router
 ```
 
-### KOT Modification Rules
+Both applications consume the same underlying domain and UI packages.
 
-- Never regenerate original KOT
-- Generate modification KOT with ADDED/CANCELLED sections
-- Kitchen sees clear changes
+---
+
+# POS Component Architecture
+
+```text
+packages/components/pos/
+
+├── table-grid.tsx
+├── table-card.tsx
+├── order-panel.tsx
+├── order-item.tsx
+├── order-type-selector.tsx
+├── kot-card.tsx
+├── kot-status-badge.tsx
+├── menu-item-card.tsx
+├── item-swap-modal.tsx
+├── table-move-modal.tsx
+├── container-charges-form.tsx
+└── customer-info-form.tsx
+```
+
+---
+
+# KOT Workflow
+
+```text
+Table Selected
+      ↓
+Add Items
+      ↓
+Send KOT
+      ↓
+Kitchen Receives
+      ↓
+┌───────────────┐
+│               │
+│     HOLD      │
+│               │
+└───────┬───────┘
+        ↓
+Modify Items
+        ↓
+Modification KOT
+        ↓
+Kitchen
+        ↓
+Generate Bill
+        ↓
+Discount
+        ↓
+Payment
+        ↓
+Settlement
+```
+
+---
+
+# KOT Rules
+
+Original KOTs are immutable.
+
+Never regenerate the original KOT.
 
 Example:
+
+```text
+KOT #1001 — INITIAL
+
+Butter Chicken
+Naan
 ```
-KOT #1024 — MODIFICATION
+
+Modification:
+
+```text
+KOT #1002 — MODIFICATION
 
 ADDED
 1 × Coffee
@@ -142,309 +551,749 @@ CANCELLED
 1 × Vada
 ```
 
-### Multiple KOTs Per Order
+Each order can contain multiple KOTs.
 
-Each order can have multiple KOTs:
-- **KOT #1001** — INITIAL (Butter Chicken, Naan)
-- **KOT #1002** — MODIFICATION (Coffee added, Vada cancelled)
+```text
+Order #5001
 
-## Order States
-
-| Status | Description |
-|--------|-------------|
-| OPEN | Active order, items can be modified |
-| HELD | Order paused, kitchen stops preparation |
-| BILLED | Bill generated, awaiting payment |
-| SETTLED | Payment completed, order closed |
-| CANCELLED | Order cancelled |
-
-## Item States
-
-| Status | Description |
-|--------|-------------|
-| ACTIVE | Item in current order |
-| SENT | Item sent to kitchen via KOT |
-| CANCELLED | Item cancelled from order |
-
-## Table Status & Colors
-
-| Status | Color | Hex | Meaning |
-|--------|-------|-----|---------|
-| AVAILABLE | Black | `#171313` | Empty, no order |
-| OCCUPIED | Orange | `#FF9500` | Order in progress |
-| SETTLED | Green | `#22C55E` | Payment settled |
-| RESERVED | Yellow | `#FFD900` | Table reserved |
-
-## Billing & Payment
-
-### Discount Types
-- **NONE** — No discount
-- **PERCENTAGE** — Percentage off subtotal (e.g., 10%)
-- **FLAT** — Fixed amount off (e.g., ₹100)
-
-### Payment Methods
-- CASH, CARD, UPI, NET_BANKING, CREDIT
-
-### Settlement Flow
-1. Generate Bill (with optional discount)
-2. Select Payment Method → Pay
-3. Settlement → Table becomes available
-
-## Table Operations
-
-### Swap Table
-Move an order from one table to another:
+├── KOT #1001 — INITIAL
+├── KOT #1002 — MODIFICATION
+└── KOT #1003 — MODIFICATION
 ```
-Order on Table 5 → Swap → Order now on Table 3
-```
-
-### Merge Tables
-Combine two orders into one:
-```
-Order A (Table 1) + Order B (Table 3) → Merged Order on Table 3
-```
-- All items combined
-- Source order cancelled
-- Target order retains merged table IDs
-
-## Kitchen Stations
-
-| Station | Menu Items |
-|---------|-----------|
-| KITCHEN | Main dishes, appetizers |
-| BAR | Beverages, cocktails |
-| TANDOOR | Tandoor items |
-| DESSERT | Desserts |
-| BAKERY | Bakery items |
-
-## State Management (Zustand)
-
-### Order Store
-- Active/held/settled orders
-- Add/remove/modify items
-- Hold/resume orders
-- Cancel items/orders
-- KOT generation (initial + modification)
-- KOT item edit/delete/cancel
-- Bill generation with discount
-- Payment processing
-- Order settlement
-- Table swap & merge
-
-### App Store
-- Current table selection
-- Theme preference
-- User session
-
-## Data Flow
-
-```
-Mock Repository (lib/mock/)
-        ↓
-Zustand Store (stores/)
-        ↓
-React Components (components/)
-        ↓
-Expo Router Pages (app/)
-```
-
-Mock repositories are temporary implementations of future backend services. Domain logic should not depend on mock data directly.
 
 ---
 
-## Phase 2: Order Types, KOT Display, Item/Table Swapping & Billing Extensions
+# Order States
 
-### Order Type Selection Architecture
-
-```
-app/pos/index.tsx (Home Screen)
-  ├── Header: [Hamburger] [Title] [Order Type Button ▼]
-  │
-  └── Order Type Selector Modal (components/pos/order-type-selector.tsx)
-      ├── DINE_IN
-      ├── TAKE_AWAY
-      ├── PICK_UP
-      └── DELIVERY
+```text
+OPEN
+HELD
+BILLED
+SETTLED
+CANCELLED
 ```
 
-**State Management:**
-- `app-store.ts`: Add `currentOrderType?: OrderType` + `setCurrentOrderType(type)` function
-- Selection persists through order → KOT → billing flow
-- Displayed as badge on order screen header
+## Item States
 
-### KOT Visibility on Home Screen
-
-**Enhancement to Table Cards** (`app/pos/index.tsx`):
-```
-Table Card (T5)
-├── Table number + capacity
-├── Status indicator (dot)
-├── KOT Status Row (NEW)
-│   ├── KOT #1001 [yellow badge: SENT]
-│   ├── KOT #1002 [teal badge: IN_PROGRESS]
-│   └── KOT #1003 [green badge: COMPLETED]
-└── Tap KOT badge → Navigate to `/pos/kot/[kotId]`
+```text
+ACTIVE
+SENT
+CANCELLED
 ```
 
-**Logic:**
-- Query all KOTs for order associated with table
-- Group by status: SENT (yellow), IN_PROGRESS (teal), COMPLETED (green)
-- Show up to 2 KOTs inline, "+X more" if exceeds
-- Tapping KOT badge navigates directly to KOT detail screen
+---
 
-### Item & Table Swapping Features
+# Table Status
 
-#### Item Swap Workflow
+| Status    | Hex       | Meaning          |
+| --------- | --------- | ---------------- |
+| AVAILABLE | `#171313` | Empty            |
+| OCCUPIED  | `#FF9500` | Active order     |
+| SETTLED   | `#22C55E` | Recently settled |
+| RESERVED  | `#FFD900` | Reserved         |
 
-```
-User clicks "Swap Items" on order screen
-  ↓
-Item Swap Modal Opens (components/pos/item-swap-modal.tsx)
-  ├── Left Panel: Current Order Items (with checkboxes)
-  ├── Right Panel: Available Tables (dropdown)
-  └── "Move Selected" button
-  ↓
-Selected items move to target table's order
-Source order updates (items removed)
-Target order updates (items added)
-Toast confirmation
-```
+---
 
-#### Table Move/Swap Workflow
+# Phase 2 — Order Types
 
-```
-User clicks "Move Order" on order screen
-  ↓
-Table Move Modal Opens (components/pos/table-move-modal.tsx)
-  ├── Current order summary
-  ├── Available tables list
-  │   └── Filter by status = AVAILABLE
-  └── "Confirm Move" button
-  ↓
-Entire order + all items move to target table
-Source table becomes AVAILABLE
-Target table becomes OCCUPIED (merged if existing order)
-```
+Order type is part of the domain model and is therefore shared between mobile and web.
 
-**New Store Functions** (`stores/order-store.ts`):
-- `swapItems(sourceOrderId, targetOrderId, itemIds[]): void`
-- `moveOrder(orderId, newTableId): void`
-
-### Container Charges Architecture
-
-**Billing Screen Enhancement** (`app/pos/billing/[tableId].tsx`):
-
-```
-Bill Summary Section
-  ├── Items List
-  ├── Subtotal: ₹800
-  ├── Tax (5%): ₹40
-  ├── Discount: -₹50
-  │
-  ├── Container Charges (NEW)
-  │   ├── Toggle: [FIXED] [PER_ITEM]
-  │   │
-  │   ├── If FIXED:
-  │   │   └── Amount: [Input: ₹5]
-  │   │
-  │   └── If PER_ITEM:
-  │       ├── Coffee: [Input: ₹2]
-  │       ├── Biryani: [Input: ₹5]
-  │       └── Water: [Input: ₹0]
-  │
-  └── Total: ₹835 (includes container charges)
-```
-
-**Bill Object Extension** (`types/billing.ts`):
 ```typescript
-interface Bill {
-  // ... existing fields
-  containerCharges: {
-    type: 'FIXED' | 'PER_ITEM';
-    amount?: number;              // For FIXED
-    itemCharges?: Record<string, number>;  // For PER_ITEM (itemId → charge)
-    total: number;                // Calculated total container charges
-  };
+type OrderType =
+  | 'DINE_IN'
+  | 'TAKE_AWAY'
+  | 'PICK_UP'
+  | 'DELIVERY';
+```
+
+The UI can be shared:
+
+```text
+packages/components/pos/order-type-selector.tsx
+```
+
+Mobile:
+
+```text
+Modal
+```
+
+Web:
+
+```text
+Dialog / Popover
+```
+
+The underlying selection logic remains identical.
+
+---
+
+# App Store
+
+```text
+packages/stores/app-store.ts
+```
+
+State:
+
+```typescript
+interface AppState {
+  currentTableId?: string;
+  currentOrderType?: OrderType;
+
+  theme: 'light' | 'dark' | 'system';
+
+  setCurrentTableId(id?: string): void;
+  setCurrentOrderType(type: OrderType): void;
+  setTheme(theme: 'light' | 'dark' | 'system'): void;
 }
 ```
 
-### Customer Information Collection
+---
 
-**Billing Screen Extension** (`app/pos/billing/[tableId].tsx`):
+# Order Store
 
-```
-Billing Form
-  ├── Bill Summary (existing)
-  │
-  ├── Container Charges Section (existing)
-  │
-  ├── [+ Customer Information] (Collapsible Section - NEW)
-  │   ├── Checkbox: "Collect Customer Details?"
-  │   │
-  │   ├── If checked:
-  │   │   ├── Name: [TextInput]
-  │   │   ├── Phone: [TextInput]
-  │   │   ├── Email: [TextInput]
-  │   │   └── Address: [TextInput - multiline]
-  │   │
-  │   └── (All fields optional)
-  │
-  ├── Payment Method Selection (existing)
-  └── [Pay & Settle] Button
+```text
+packages/stores/order-store.ts
 ```
 
-**Data Storage** (`types/billing.ts`):
+The order store contains business operations rather than UI-specific behavior.
+
 ```typescript
-interface Bill {
-  // ... existing fields
-  customerInfo?: {
-    name?: string;
-    phone?: string;
-    email?: string;
-    address?: string;
-  };
+interface OrderStore {
+  orders: Order[];
+
+  addItem(
+    orderId: string,
+    item: OrderItem
+  ): void;
+
+  removeItem(
+    orderId: string,
+    itemId: string
+  ): void;
+
+  modifyItem(
+    orderId: string,
+    itemId: string,
+    changes: Partial<OrderItem>
+  ): void;
+
+  holdOrder(orderId: string): void;
+
+  resumeOrder(orderId: string): void;
+
+  cancelItem(
+    orderId: string,
+    itemId: string
+  ): void;
+
+  cancelOrder(orderId: string): void;
+
+  generateKOT(orderId: string): void;
+
+  generateModificationKOT(
+    orderId: string,
+    changes: KOTChanges
+  ): void;
+
+  setOrderType(
+    orderId: string,
+    type: OrderType
+  ): void;
+
+  swapItems(
+    sourceOrderId: string,
+    targetOrderId: string,
+    itemIds: string[]
+  ): void;
+
+  moveOrder(
+    orderId: string,
+    newTableId: string
+  ): void;
+
+  setContainerCharges(
+    orderId: string,
+    config: ContainerChargeConfig
+  ): void;
+
+  generateBill(
+    orderId: string,
+    options: GenerateBillOptions
+  ): Bill;
+
+  processPayment(
+    orderId: string,
+    payment: Payment
+  ): void;
+
+  settleOrder(orderId: string): void;
 }
 ```
 
-### New Components Structure
+---
 
-```
-components/pos/
-├── order-type-selector.tsx    # Modal for DINE_IN/TAKE_AWAY/PICK_UP/DELIVERY
-├── item-swap-modal.tsx        # Select items → choose target table
-├── table-move-modal.tsx       # Move entire order to table
-├── container-charges-form.tsx # FIXED vs PER_ITEM input form
-└── customer-info-form.tsx     # Name, phone, email, address inputs
-```
+# Domain Logic Rule
 
-### Data Flow (Phase 2)
+The store must not depend on:
 
-```
-Order Creation
-  ├── Set orderType (Dine-in/Take-away/Pickup/Delivery)
-  ├── Add items to order
-  ├── Optional: Swap items with another order
-  ├── Optional: Move order to different table
-  ├── Send KOT to kitchen
-  ├── View KOT status (shown on home screen)
-  │
-Billing
-  ├── Generate bill with optional customer info
-  ├── Add container charges (fixed or per-item)
-  ├── Apply discount
-  ├── Select payment method
-  └── Settle order → Table available
+```text
+React components
+Expo Router
+Next.js
+mock data
+browser APIs
+React Native APIs
 ```
 
-### Store Extensions
+Instead:
 
-**New Order Store Functions** (`stores/order-store.ts`):
-- `setOrderType(orderId, type)` — Set order type
-- `setContainerCharges(orderId, config)` — Set container charges
-- `swapItems(sourceOrderId, targetOrderId, itemIds)` — Move items between orders
-- `moveOrder(orderId, newTableId)` — Move entire order to table
-- Update `generateBill()` to accept `customerInfo` and calculate `containerCharges`
+```text
+UI
+ ↓
+Zustand Store
+ ↓
+Domain Services
+ ↓
+Repository
+ ↓
+Data Source
+```
 
-**New App Store Fields** (`stores/app-store.ts`):
-- `currentOrderType?: OrderType`
-- `setCurrentOrderType(type)` — Update current order type selection
+---
+
+# Data Architecture
+
+Instead of:
+
+```text
+Mock Repository
+      ↓
+Zustand
+      ↓
+Components
+```
+
+use:
+
+```text
+                 ┌───────────────────┐
+                 │ Expo Mobile       │
+                 └─────────┬─────────┘
+                           │
+                 ┌─────────▼─────────┐
+                 │ Next.js Web        │
+                 └─────────┬─────────┘
+                           │
+                    Shared Components
+                           │
+                    Zustand Stores
+                           │
+                    Domain Services
+                           │
+                     Repository API
+                           │
+             ┌─────────────┴─────────────┐
+             │                           │
+       Mock Repository             API Repository
+       (development)              (production)
+```
+
+This makes the eventual backend migration much easier.
+
+---
+
+# Repository Architecture
+
+```text
+packages/repositories/
+
+├── order-repository.ts
+├── table-repository.ts
+├── kot-repository.ts
+├── menu-repository.ts
+├── user-repository.ts
+└── role-repository.ts
+```
+
+Interface:
+
+```typescript
+interface OrderRepository {
+  getOrder(id: string): Promise<Order | null>;
+
+  getActiveOrders(): Promise<Order[]>;
+
+  createOrder(order: CreateOrderInput): Promise<Order>;
+
+  updateOrder(
+    id: string,
+    data: UpdateOrderInput
+  ): Promise<Order>;
+}
+```
+
+Development:
+
+```text
+MockOrderRepository
+```
+
+Production:
+
+```text
+ApiOrderRepository
+```
+
+The Zustand store doesn't care which implementation is being used.
+
+---
+
+# KOT Visibility on POS Home
+
+Both mobile and web display KOT information on the table card.
+
+```text
+Table T5
+├── Capacity: 4
+├── Status: OCCUPIED
+│
+├── KOT #1001   SENT
+├── KOT #1002   IN_PROGRESS
+└── +1 more
+```
+
+Clicking:
+
+```text
+KOT #1002
+      ↓
+/pos/kot/1002
+```
+
+On mobile:
+
+```typescript
+router.push(`/pos/kot/${kotId}`);
+```
+
+On Next.js:
+
+```typescript
+router.push(`/pos/kot/${kotId}`);
+```
+
+The navigation implementation is platform-specific, but the destination and domain concept are identical.
+
+---
+
+# Item Swap
+
+```text
+Order A
+   │
+   ├── Coffee
+   ├── Biryani
+   └── Vada
+          │
+          ↓
+     Select Items
+          │
+          ↓
+     Target Table
+          │
+          ↓
+      Order B
+```
+
+Store operation:
+
+```typescript
+swapItems(
+  sourceOrderId,
+  targetOrderId,
+  itemIds
+);
+```
+
+UI:
+
+```text
+packages/components/pos/item-swap-modal.tsx
+```
+
+---
+
+# Table Move
+
+```text
+Table 5
+   │
+   │ Move Order
+   ↓
+Table 3
+```
+
+Store:
+
+```typescript
+moveOrder(
+  orderId,
+  newTableId
+);
+```
+
+After operation:
+
+```text
+Table 5 → AVAILABLE
+Table 3 → OCCUPIED
+```
+
+---
+
+# Container Charges
+
+```typescript
+interface ContainerCharges {
+  type: 'FIXED' | 'PER_ITEM';
+
+  amount?: number;
+
+  itemCharges?: Record<string, number>;
+
+  total: number;
+}
+```
+
+Billing UI:
+
+```text
+Subtotal                  ₹800
+Tax                         ₹40
+Discount                   -₹50
+
+Container Charges
+  ○ Fixed
+  ○ Per Item
+
+Container Charges            ₹5
+
+Total                      ₹795
+```
+
+The calculation belongs to the domain layer, not the screen.
+
+```text
+packages/domain/billing/
+├── calculate-subtotal.ts
+├── calculate-tax.ts
+├── calculate-discount.ts
+├── calculate-container-charges.ts
+└── calculate-total.ts
+```
+
+---
+
+# Customer Information
+
+```typescript
+interface CustomerInfo {
+  name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}
+```
+
+Bill:
+
+```typescript
+interface Bill {
+  // ...
+
+  customerInfo?: CustomerInfo;
+
+  containerCharges: ContainerCharges;
+}
+```
+
+---
+
+# Billing Flow
+
+```text
+Order
+  ↓
+Generate Bill
+  ↓
+Subtotal
+  ↓
+Tax
+  ↓
+Container Charges
+  ↓
+Discount
+  ↓
+Total
+  ↓
+Customer Information (optional)
+  ↓
+Payment Method
+  ↓
+Payment
+  ↓
+Settlement
+  ↓
+Order = SETTLED
+  ↓
+Table = AVAILABLE
+```
+
+Payment methods:
+
+```text
+CASH
+CARD
+UPI
+NET_BANKING
+CREDIT
+```
+
+---
+
+# Web-Specific Considerations
+
+Next.js should provide web-specific capabilities without polluting the shared domain layer.
+
+```text
+Next.js
+├── App Router
+├── Server Components
+├── Metadata
+├── Web authentication
+├── Middleware
+├── SEO
+└── Web-specific layouts
+```
+
+The POS screens themselves can use client components when they depend on Zustand or browser interaction.
+
+Example:
+
+```tsx
+'use client';
+
+import { useOrderStore } from '@restaurant-pos/stores';
+import { TableGrid } from '@restaurant-pos/components';
+```
+
+---
+
+# Server vs Client Boundary
+
+For Next.js:
+
+```text
+Server Component
+       ↓
+Load initial data
+       ↓
+Client Component
+       ↓
+Zustand
+       ↓
+Interactive POS
+```
+
+For example:
+
+```text
+app/pos/page.tsx
+        │
+        ↓
+<POSScreen />
+        │
+        ↓
+Zustand + shared components
+```
+
+Do not put Zustand stores directly into Next.js Server Components.
+
+---
+
+# Static Day End
+
+The existing static Day End HTML should no longer be treated as an Expo-specific screen.
+
+For web:
+
+```text
+apps/web/app/dayend/page.tsx
+```
+
+If the Day End interface remains static HTML, it can be migrated into a React/Next.js page.
+
+If an existing standalone HTML application must temporarily remain unchanged, it can be served from:
+
+```text
+apps/web/public/dayend/
+```
+
+and linked from:
+
+```text
+/dayend/
+```
+
+The long-term architecture should migrate the Day End functionality into shared React components.
+
+---
+
+# Component Dependency Rule
+
+Use this dependency direction:
+
+```text
+apps/mobile
+      │
+apps/web
+      │
+      ▼
+packages/components
+      │
+      ▼
+packages/stores
+      │
+      ▼
+packages/domain
+      │
+      ▼
+packages/repositories
+      │
+      ▼
+packages/types
+```
+
+Never:
+
+```text
+packages/domain
+      ↓
+Next.js
+```
+
+or:
+
+```text
+packages/domain
+      ↓
+Expo Router
+```
+
+The domain layer must remain platform independent.
+
+---
+
+# Final Architecture
+
+```text
+                           RESTAURANT POS
+                                │
+                ┌───────────────┴───────────────┐
+                │                               │
+             MOBILE                            WEB
+                │                               │
+         Expo + Router                    Next.js App Router
+                │                               │
+         Android / iOS                       Browser
+                │                               │
+                └───────────────┬───────────────┘
+                                │
+                         Shared UI Layer
+                                │
+                    ┌───────────┴───────────┐
+                    │                       │
+                 Components             Theme/UI
+                    │
+                    ▼
+                    Zustand
+                    │
+                    ▼
+              Domain Services
+                    │
+                    ▼
+               Repositories
+                    │
+             ┌──────┴──────┐
+             │             │
+            Mock          API
+         Repository    Repository
+             │             │
+             └──────┬──────┘
+                    │
+                 Backend
+```
+
+## Recommended Repository Structure
+
+```text
+restaurant-pos/
+│
+├── apps/
+│   ├── mobile/
+│   │   ├── app/
+│   │   ├── assets/
+│   │   ├── app.json
+│   │   └── package.json
+│   │
+│   └── web/
+│       ├── app/
+│       ├── public/
+│       ├── next.config.ts
+│       └── package.json
+│
+├── packages/
+│   ├── ui/
+│   ├── components/
+│   ├── stores/
+│   ├── domain/
+│   ├── repositories/
+│   ├── types/
+│   ├── validation/
+│   ├── theme/
+│   └── config/
+│
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
+```
+
+## Core Principle
+
+**Share the application, not the routing system.**
+
+```text
+               SHARED
+ ┌─────────────────────────────────┐
+ │ Types                           │
+ │ Domain logic                    │
+ │ Zustand stores                  │
+ │ Repositories                    │
+ │ Validation                      │
+ │ Business components             │
+ │ UI components                   │
+ │ Theme/design tokens             │
+ └─────────────────────────────────┘
+                │
+        ┌───────┴────────┐
+        │                │
+      Expo            Next.js
+        │                │
+   Expo Router       App Router
+        │                │
+     Mobile             Web
+```
+
+This gives the POS one business/domain codebase while allowing **native UX on Android/iOS and proper web behavior through Next.js**.
