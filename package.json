@@ -6,14 +6,12 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
+    "web": "cd apps/web && next dev",
     "build": "expo export --platform web",
-    "build:web": "expo export --platform web",
-    "lint": "expo lint",
-    "next:dev": "cd apps/web && next dev",
-    "next:build": "cd apps/web && next build",
-    "next:start": "cd apps/web && next start"
+    "build:web": "cd apps/web && next build",
+    "lint": "expo lint"
   },
+
   "dependencies": {
     "@expo/next-adapter": "^6.0.0",
     "@rn-primitives/dialog": "^1.0.0",
